@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twitch Dashboard</title>
+</head>
+<body>
+  <h1>Twitch Dashboard : <%= @user_id %></h1>
+  
+  <ul>
+    <%= for subscription <- @subscriptions do %>
+      <li><%= subscription["user_name"] %></li>
+    <% end %>
+  </ul>
+</body>
+</html>

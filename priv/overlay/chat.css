@@ -1,0 +1,56 @@
+/*
+  Your overlay stylesheet. Save this file and the OBS overlay updates by itself.
+  It loads after the built-in styles, so anything here wins.
+
+  Available classes:
+    .chat-log            whole list
+    .chat-message        one message (+ .chat-message--subscriber, --moderator,
+                         --broadcaster, --vip ... one per badge)
+    .chat-time           timestamp
+    .chat-badges / .chat-badge / .chat-badge--<set>
+    .chat-user           the chatter name (color comes from Twitch)
+    .chat-sep            the ":" after the name
+    .chat-text           the message body
+    .chat-emote          emote images
+    .chat-mention        @mentions
+    .chat-cheermote      bits
+    .chat-reply / .chat-reply-user / .chat-reply-text   quoted parent message
+*/
+
+#log {
+  font-size: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;   /* newest message sits at the bottom */
+  overflow: hidden;            /* the oldest ones get clipped at the top */
+  width: 420px;
+  right: auto;          /* needed: the default stretches left:0 to right:0 */
+  height: 600px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 40px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 40px);
+}
+
+.chat-message {
+  flex-shrink: 0;  
+  padding: 3px 8px;
+  margin-bottom: 2px;
+  border-radius: 6px;
+  background: rgba(0, 0, 200, 0.35);
+}
+
+.chat-user {
+  letter-spacing: 0.02em;
+}
+
+.chat-emote {
+  height: 1.6em;
+}
+
+/* Example: highlight the broadcaster and moderators
+.chat-message--broadcaster { background: rgba(145, 70, 255, 0.45); }
+.chat-message--moderator   { border-left: 4px solid #00ad03; }
+*/
+
+/* Example: hide the quoted reply line
+.chat-reply { display: none; }
+*/

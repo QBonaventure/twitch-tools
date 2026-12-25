@@ -1,0 +1,151 @@
+# Twitch Helix endpoints
+
+- POST /channels/commercial - Starts a commercial on the specified channel. - channels.md
+- GET /channels/ads - Returns ad schedule related information. - channels.md
+- POST /channels/ads/schedule/snooze - Pushes back the timestamp of the upcoming automatic mid-roll ad by 5 minutes. - channels.md
+- GET /analytics/extensions - Gets an analytics report for one or more extensions. - analytics.md
+- GET /analytics/games - Gets an analytics report for one or more games. - analytics.md
+- GET /bits/leaderboard - Gets the Bits leaderboard for the authenticated broadcaster. - bits.md
+- GET /bits/cheermotes - Gets a list of Cheermotes that users can use to cheer Bits. - bits.md
+- GET /bits/custom_power_ups - NEW Gets a list of custom Power-ups that the specified broadcaster created. - bits.md
+- GET /extensions/transactions - Gets an extension’s list of transactions. - extensions.md
+- GET /channels - Gets information about one or more channels. - channels.md
+- PATCH /channels - Updates a channel’s properties. - channels.md
+- GET /channels/editors - Gets the broadcaster’s list editors. - channels.md
+- GET /channels/followed - Gets a list of broadcasters that the specified user follows. You can also use this endpoint to see whether a user follows a specific broadcaster. - channels.md
+- GET /channels/followers - Gets a list of users that follow the specified broadcaster. You can also use this endpoint to see whether a specific user follows the broadcaster. - channels.md
+- POST /channel_points/custom_rewards - Creates a Custom Reward in the broadcaster’s channel. - channel_points.md
+- DELETE /channel_points/custom_rewards - Deletes a custom reward that the broadcaster created. - channel_points.md
+- GET /channel_points/custom_rewards - Gets a list of custom rewards that the specified broadcaster created. - channel_points.md
+- PATCH /channel_points/custom_rewards - Updates a custom reward. - channel_points.md
+- GET /channel_points/custom_rewards/redemptions - Gets a list of redemptions for a custom reward. - channel_points.md
+- PATCH /channel_points/custom_rewards/redemptions - Updates a redemption’s status. - channel_points.md
+- GET /charity/campaigns - Gets information about the broadcaster’s active charity campaign. - charity.md
+- GET /charity/donations - Gets the list of donations that users have made to the broadcaster’s active charity campaign. - charity.md
+- GET /chat/chatters - Gets the list of users that are connected to the broadcaster’s chat session. - chat.md
+- GET /chat/emotes - Gets the broadcaster’s list of custom emotes. - chat.md
+- GET /chat/emotes/global - Gets all global emotes. - chat.md
+- GET /chat/emotes/set - Gets emotes for one or more specified emote sets. - chat.md
+- GET /chat/badges - Gets the broadcaster’s list of custom chat badges. - chat.md
+- GET /chat/badges/global - Gets Twitch’s list of chat badges. - chat.md
+- GET /chat/settings - Gets the broadcaster’s chat settings. - chat.md
+- PATCH /chat/settings - Updates the broadcaster’s chat settings. - chat.md
+- GET /shared_chat/session - Retrieves the active shared chat session for a channel. - shared_chat.md
+- GET /chat/emotes/user - Retrieves emotes available to the user across all channels. - chat.md
+- POST /chat/announcements - Sends an announcement to the broadcaster’s chat room. - chat.md
+- POST /chat/shoutouts - Sends a Shoutout to the specified broadcaster. - chat.md
+- POST /chat/messages - Sends a message to the broadcaster’s chat room. - chat.md
+- GET /chat/pins - NEW Gets the currently pinned message for the broadcaster’s chat room. - chat.md
+- PUT /chat/pins - NEW Pins a chat message to the specified broadcaster’s chat room. - chat.md
+- PATCH /chat/pins - NEW Updates the duration of a pinned chat message. - chat.md
+- DELETE /chat/pins - NEW Unpins a pinned chat message from the broadcaster’s chat room. - chat.md
+- GET /chat/color - Gets the color used for the user’s name in chat. - chat.md
+- PUT /chat/color - Updates the color used for the user’s name in chat. - chat.md
+- POST /clips - Creates a clip from the broadcaster’s stream. - clips.md
+- GET /clips - Gets one or more video clips. - clips.md
+- POST /videos/clips - NEW Creates a clip from the broadcaster’s VOD. - videos.md
+- GET /clips/downloads - NEW Provides URLs to download the video file(s) for the specified clips. - clips.md
+- GET /eventsub/conduits - Gets the conduits for a client ID. - eventsub.md
+- POST /eventsub/conduits - Creates a new conduit. - eventsub.md
+- PATCH /eventsub/conduits - Updates a conduit’s shard count. - eventsub.md
+- DELETE /eventsub/conduits - Deletes a specified conduit. - eventsub.md
+- GET /eventsub/conduits/shards - Gets a lists of all shards for a conduit. - eventsub.md
+- PATCH /eventsub/conduits/shards - Updates shard(s) for a conduit. - eventsub.md
+- GET /content_classification_labels - Gets information about Twitch content classification labels. - content_classification_labels.md
+- GET /entitlements/drops - Gets an organization’s list of entitlements that have been granted to a game, a user, or both. - entitlements.md
+- PATCH /entitlements/drops - Updates the Drop entitlement’s fulfillment status. - entitlements.md
+- GET /extensions/configurations - Gets the specified configuration segment from the specified extension. - extensions.md
+- PUT /extensions/configurations - Updates a configuration segment. - extensions.md
+- PUT /extensions/required_configuration - Updates the extension’s required_configuration string. - extensions.md
+- POST /extensions/pubsub - Sends a message to one or more viewers. - extensions.md
+- GET /extensions/live - Gets a list of broadcasters that are streaming live and have installed or activated the extension. - extensions.md
+- GET /extensions/jwt/secrets - Gets an extension’s list of shared secrets. - extensions.md
+- POST /extensions/jwt/secrets - Creates a shared secret used to sign and verify JWT tokens. - extensions.md
+- POST /extensions/chat - Sends a message to the specified broadcaster’s chat room. - extensions.md
+- GET /extensions - Gets information about an extension. - extensions.md
+- GET /extensions/released - Gets information about a released extension. - extensions.md
+- GET /bits/extensions - Gets the list of Bits products that belongs to the extension. - bits.md
+- PUT /bits/extensions - Adds or updates a Bits product that the extension created. - bits.md
+- POST /eventsub/subscriptions - Creates an EventSub subscription. - eventsub.md
+- DELETE /eventsub/subscriptions - Deletes an EventSub subscription. - eventsub.md
+- GET /eventsub/subscriptions - Gets a list of EventSub subscriptions that the client in the access token created. - eventsub.md
+- GET /games/top - Gets information about all broadcasts on Twitch. - games.md
+- GET /games - Gets information about specified games. - games.md
+- GET /goals - Gets the broadcaster’s list of active goals. - goals.md
+- GET /guest_star/channel_settings - BETA Gets the channel settings for configuration of the Guest Star feature for a particular host. - guest_star.md
+- PUT /guest_star/channel_settings - BETA Mutates the channel settings for configuration of the Guest Star feature for a particular host. - guest_star.md
+- GET /guest_star/session - BETA Gets information about an ongoing Guest Star session for a particular channel. - guest_star.md
+- POST /guest_star/session - BETA Programmatically creates a Guest Star session on behalf of the broadcaster. - guest_star.md
+- DELETE /guest_star/session - BETA Programmatically ends a Guest Star session on behalf of the broadcaster. - guest_star.md
+- GET /guest_star/invites - BETA Provides the caller with a list of pending invites to a Guest Star session. - guest_star.md
+- POST /guest_star/invites - BETA Sends an invite to a specified guest on behalf of the broadcaster for a Guest Star session in progress. - guest_star.md
+- DELETE /guest_star/invites - BETA Revokes a previously sent invite for a Guest Star session. - guest_star.md
+- POST /guest_star/slot - BETA Allows a previously invited user to be assigned a slot within the active Guest Star session. - guest_star.md
+- PATCH /guest_star/slot - BETA Allows a user to update the assigned slot for a particular user within the active Guest Star session. - guest_star.md
+- DELETE /guest_star/slot - BETA Allows a caller to remove a slot assignment from a user participating in an active Guest Star session. - guest_star.md
+- PATCH /guest_star/slot_settings - BETA Allows a user to update slot settings for a particular guest within a Guest Star session. - guest_star.md
+- GET /hypetrain/status - Gets the status of a Hype Train for the specified broadcaster. - hypetrain.md
+- POST /moderation/enforcements/status - Checks whether AutoMod would flag the specified message for review. - moderation.md
+- POST /moderation/automod/message - Allow or deny the message that AutoMod flagged for review. - moderation.md
+- GET /moderation/automod/settings - Gets the broadcaster’s AutoMod settings. - moderation.md
+- PUT /moderation/automod/settings - Updates the broadcaster’s AutoMod settings. - moderation.md
+- GET /moderation/banned - Gets all users that the broadcaster banned or put in a timeout. - moderation.md
+- POST /moderation/bans - Bans a user from participating in a broadcaster’s chat room or puts them in a timeout. - moderation.md
+- DELETE /moderation/bans - Removes the ban or timeout that was placed on the specified user. - moderation.md
+- GET /moderation/unban_requests - Gets a list of unban requests for a broadcaster’s channel. - moderation.md
+- PATCH /moderation/unban_requests - Resolves an unban request by approving or denying it. - moderation.md
+- GET /moderation/blocked_terms - Gets the broadcaster’s list of non-private, blocked words or phrases. - moderation.md
+- POST /moderation/blocked_terms - Adds a word or phrase to the broadcaster’s list of blocked terms. - moderation.md
+- DELETE /moderation/blocked_terms - Removes the word or phrase from the broadcaster’s list of blocked terms. - moderation.md
+- DELETE /moderation/chat - Removes a single chat message or all chat messages from the broadcaster’s chat room. - moderation.md
+- GET /moderation/channels - Gets a list of channels that the specified user has moderator privileges in. - moderation.md
+- GET /moderation/moderators - Gets all users allowed to moderate the broadcaster’s chat room. - moderation.md
+- POST /moderation/moderators - Adds a moderator to the broadcaster’s chat room. - moderation.md
+- DELETE /moderation/moderators - Removes a moderator from the broadcaster’s chat room. - moderation.md
+- GET /channels/vips - Gets a list of the broadcaster’s VIPs. - channels.md
+- POST /channels/vips - Adds the specified user as a VIP in the broadcaster’s channel. - channels.md
+- DELETE /channels/vips - Removes the specified user as a VIP in the broadcaster’s channel. - channels.md
+- PUT /moderation/shield_mode - Activates or deactivates the broadcaster’s Shield Mode. - moderation.md
+- GET /moderation/shield_mode - Gets the broadcaster’s Shield Mode activation status. - moderation.md
+- POST /moderation/warnings - Warns a user in the specified broadcaster’s chat room, preventing them from chat interaction until the warning is acknowledged. - moderation.md
+- POST /moderation/suspicious_users - NEW Adds a suspicious user status to a chatter on the broadcaster’s channel. - moderation.md
+- DELETE /moderation/suspicious_users - NEW Remove a suspicious user status from a chatter on broadcaster’s channel. - moderation.md
+- GET /polls - Gets a list of polls that the broadcaster created. - polls.md
+- POST /polls - Creates a poll that viewers in the broadcaster’s channel can vote on. - polls.md
+- PATCH /polls - End an active poll. - polls.md
+- GET /predictions - Gets a list of Channel Points Predictions that the broadcaster created. - predictions.md
+- POST /predictions - Create a Channel Points Prediction. - predictions.md
+- PATCH /predictions - Locks, resolves, or cancels a Channel Points Prediction. - predictions.md
+- POST /raids - Raid another channel by sending the broadcaster’s viewers to the targeted channel. - raids.md
+- DELETE /raids - Cancel a pending raid. - raids.md
+- GET /schedule - Gets the broadcaster’s streaming schedule. - schedule.md
+- GET /schedule/icalendar - Gets the broadcaster’s streaming schedule as an iCalendar. - schedule.md
+- PATCH /schedule/settings - Updates the broadcaster’s schedule settings, such as scheduling a vacation. - schedule.md
+- POST /schedule/segment - Adds a single or recurring broadcast to the broadcaster’s streaming schedule. - schedule.md
+- PATCH /schedule/segment - Updates a scheduled broadcast segment. - schedule.md
+- DELETE /schedule/segment - Deletes a broadcast from the broadcaster’s streaming schedule. - schedule.md
+- GET /search/categories - Gets the games or categories that match the specified query. - search.md
+- GET /search/channels - Gets the channels that match the specified query and have streamed content within the past 6 months. - search.md
+- GET /streams/key - Gets the channel’s stream key. - streams.md
+- GET /streams - Gets a list of all streams. - streams.md
+- GET /streams/followed - Gets the list of broadcasters that the user follows and that are streaming live. - streams.md
+- POST /streams/markers - Adds a marker to a live stream. - streams.md
+- GET /streams/markers - Gets a list of markers from the user’s most recent stream or from the specified VOD/video. - streams.md
+- GET /subscriptions - Gets a list of users that subscribe to the specified broadcaster. - subscriptions.md
+- GET /subscriptions/user - Checks whether the user subscribes to the broadcaster’s channel. - subscriptions.md
+- GET /tags/streams - Gets the list of all stream tags that Twitch defines. You can also filter the list by one or more tag IDs. - tags.md
+- GET /streams/tags - Gets the list of stream tags that the broadcaster or Twitch added to their channel. - streams.md
+- GET /teams/channel - Gets the list of Twitch teams that the broadcaster is a member of. - teams.md
+- GET /teams - Gets information about the specified Twitch team. - teams.md
+- GET /users - Gets information about one or more users. - users.md
+- PUT /users - Updates the user’s information. - users.md
+- GET /authorization/users - NEW Gets the authorization scopes that the specified user has granted the application. - authorization.md
+- GET /users/blocks - Gets the list of users that the broadcaster has blocked. - users.md
+- PUT /users/blocks - Blocks the specified user from interacting with or having contact with the broadcaster. - users.md
+- DELETE /users/blocks - Removes the user from the broadcaster’s list of blocked users. - users.md
+- GET /users/extensions/list - Gets a list of all extensions (both active and inactive) that the broadcaster has installed. - users.md
+- GET /users/extensions - Gets the active extensions that the broadcaster has installed for each configuration. - users.md
+- PUT /users/extensions - Updates an installed extension’s information. - users.md
+- GET /videos - Gets information about one or more published videos. - videos.md
+- DELETE /videos - Deletes one or more videos. - videos.md
+- POST /whispers - Sends a whisper message to the specified user. - whispers.md
