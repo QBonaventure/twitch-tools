@@ -242,10 +242,23 @@ defmodule TwitchService.Games.Server do
   defp refund_pending(%{swept?: true} = state, _reward_id), do: {:ok, state}
 
   defp refund_pending(state, reward_id) do
-    with {:ok, pending} <- Twitch.pending_redemptions(reward_id) do
-      Enum.each(pending, &Twitch.set_redemption_status(reward_id, &1["id"], "CANCELED"))
-      {:ok, %{state | swept?: true}}
+    case Twitch.pending_redemptions(reward_id) do
+      {:ok, pending} ->
+        Enum.each(pending, &Twitch.set_redemption_status(reward_id, &1["id"], "CANCELED"))
+        {:ok, %{state | swept?: true}}
+
+      {:error, {:api_error, 404}} ->
+        forget_reward(state)
+
+      error ->
+        error
     end
+  end
+
+  # Deleted on Twitch: a new one is created at the next attempt.
+  defp forget_reward(state) do
+    Games.set_reward_id(state.key, nil)
+    {:error, :reward_gone}
   end
 
   defp push(state, nil), do: {:ok, state}
@@ -261,9 +274,7 @@ defmodule TwitchService.Games.Server do
           {:ok, %{state | pushed: {reward_id, desired}}}
 
         {:error, {:api_error, 404}} ->
-          # deleted on Twitch: create a new one at the next attempt
-          Games.set_reward_id(state.key, nil)
-          {:error, :reward_gone}
+          forget_reward(state)
 
         error ->
           error
