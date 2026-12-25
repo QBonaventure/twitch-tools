@@ -3,7 +3,11 @@
   <h1 class="text-2xl font-semibold">{@meta.name}</h1>
   <p>
     {if @status.enabled, do: "Enabled", else: "Disabled"} ·
-    {if @status.live, do: "stream live", else: "stream offline"} ·
+    {case @status.live do
+      true -> "stream live"
+      false -> "stream offline"
+      nil -> "stream status unknown (nothing is sent to Twitch yet)"
+    end} ·
     {if @status.reward_id, do: "reward created", else: "no reward yet"}
   </p>
   <p :if={@status.error} class="text-error">Last error: {@status.error}</p>

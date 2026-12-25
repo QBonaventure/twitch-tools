@@ -24,7 +24,8 @@ defmodule TwitchService.Games.Stream do
   @impl true
   def init(_) do
     send(self(), :poll)
-    {:ok, %{live: nil, trust_until: 0}}
+    # monotonic time can be negative: "no event yet" is nil, not 0
+    {:ok, %{live: nil, trust_until: nil}}
   end
 
   @impl true
@@ -39,7 +40,7 @@ defmodule TwitchService.Games.Stream do
   def handle_info(:poll, state) do
     {state, delay} =
       cond do
-        now() < state.trust_until ->
+        state.trust_until != nil and now() < state.trust_until ->
           {state, state.trust_until - now()}
 
         true ->
