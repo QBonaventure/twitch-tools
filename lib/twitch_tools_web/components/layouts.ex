@@ -72,6 +72,19 @@ defmodule TwitchToolsWeb.Layouts do
     """
   end
 
+  @doc "Frame of the dashboard pages."
+  attr :flash, :map, required: true
+  slot :inner_block, required: true
+
+  def dashboard(assigns) do
+    ~H"""
+    <main class="px-4 py-8 mx-auto max-w-3xl space-y-4">
+      {render_slot(@inner_block)}
+    </main>
+    <.flash_group flash={@flash} />
+    """
+  end
+
   @doc """
   Shows the flash group with standard titles and content.
 

@@ -105,6 +105,31 @@ defmodule TwitchService.Precious.Scores do
     points
   end
 
+  @doc "Adds (or removes, never below zero) points to a viewer for this month."
+  def adjust(%{id: user_id, login: login, name: name}, amount) do
+    amount = Decimal.new(amount)
+
+    Repo.insert!(
+      %Score{
+        month: month_of(),
+        user_id: user_id,
+        user_login: login,
+        user_name: name,
+        points: Decimal.max(amount, Decimal.new(0))
+      },
+      on_conflict:
+        from(s in Score,
+          update: [
+            set: [
+              points: fragment("GREATEST(? + ?, 0)", s.points, ^amount),
+              updated_at: ^DateTime.utc_now()
+            ]
+          ]
+        ),
+      conflict_target: [:month, :user_id]
+    )
+  end
+
   @doc "Points as text, without useless zeros: 12, 3.4, 0.35"
   def format(%Decimal{} = points) do
     points |> Decimal.normalize() |> Decimal.to_string(:normal)

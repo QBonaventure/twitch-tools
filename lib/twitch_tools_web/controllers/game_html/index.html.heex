@@ -1,0 +1,31 @@
+<Layouts.dashboard flash={@flash}>
+  <h1 class="text-2xl font-semibold">Games</h1>
+
+  <div :if={@missing_scopes != []} class="alert alert-warning">
+    Missing Twitch permissions: {Enum.join(@missing_scopes, ", ")}.
+    <.link href={~p"/oauth2/authorize"} class="link">Authorize again</.link>
+  </div>
+
+  <table class="table">
+    <tbody>
+      <tr :for={game <- @games}>
+        <td>
+          <.link href={~p"/dashboard/games/#{game.key}"} class="link font-semibold">
+            {game.name}
+          </.link>
+          <p :if={game.error} class="text-sm text-error">{game.error}</p>
+        </td>
+        <td>{if game.enabled, do: "Enabled", else: "Disabled"}</td>
+        <td class="text-right">
+          <form action={~p"/dashboard/games/#{game.key}/toggle"} method="post">
+            <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+            <input type="hidden" name="enabled" value={to_string(!game.enabled)} />
+            <button class="btn btn-sm">{if game.enabled, do: "Disable", else: "Enable"}</button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <.link href={~p"/dashboard/subscribers"} class="link">Subscribers</.link>
+</Layouts.dashboard>

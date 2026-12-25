@@ -31,11 +31,11 @@ defmodule TwitchService.Chat.Broker do
   end
 
   defp dispatch("channel.channel_points_custom_reward_redemption.add", event) do
-    TwitchService.Precious.Game.redeem(event)
+    TwitchService.Games.redeem(event)
   end
 
-  defp dispatch("stream.online", _event), do: TwitchService.Precious.Game.stream(true)
-  defp dispatch("stream.offline", _event), do: TwitchService.Precious.Game.stream(false)
+  defp dispatch("stream.online", _event), do: TwitchService.Games.Stream.set(true)
+  defp dispatch("stream.offline", _event), do: TwitchService.Games.Stream.set(false)
 
   defp dispatch(type, _event) do
     Logger.debug("Broker: no handler for #{type}")

@@ -4,13 +4,7 @@ defmodule TwitchService.OAuth do
   """
   require Logger
 
-  @scopes [
-    "channel:read:subscriptions",
-    "channel:read:redemptions",
-    "channel:manage:redemptions",
-    "user:read:chat",
-    "user:write:chat",
-  ]
+  @scopes ["channel:read:subscriptions" | TwitchService.OAuth.Scopes.required()]
 
   def client_id(), do: config()[:client_id]
 

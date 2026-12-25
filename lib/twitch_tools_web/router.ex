@@ -10,6 +10,10 @@ defmodule TwitchToolsWeb.Router do
     plug :put_secure_browser_headers
   end
 
+  pipeline :owner do
+    plug TwitchToolsWeb.Plugs.RequireOwner
+  end
+
   pipeline :api do
     plug :accepts, ["json"]
   end
@@ -23,7 +27,17 @@ defmodule TwitchToolsWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
-    get "/dashboard", AdminController, :dashboard
+  end
+
+  scope "/dashboard", TwitchToolsWeb do
+    pipe_through [:browser, :owner]
+
+    get "/", GameController, :index
+    get "/subscribers", AdminController, :dashboard
+    get "/games/:key", GameController, :show
+    post "/games/:key", GameController, :update
+    post "/games/:key/toggle", GameController, :toggle
+    post "/games/:key/actions/:action", GameController, :action
   end
 
   scope "/oauth2/", TwitchToolsWeb do
@@ -43,7 +57,7 @@ defmodule TwitchToolsWeb.Router do
     import Phoenix.LiveDashboard.Router
 
     scope "/dev" do
-      pipe_through :browser
+      pipe_through [:browser, :owner]
 
       live_dashboard "/dashboard", metrics: TwitchToolsWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview

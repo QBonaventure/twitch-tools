@@ -25,10 +25,11 @@ defmodule TwitchService.Chat.Rules do
       #   match: &from_self?/1,
       #   handle: fn _msg -> :ok end
       # },
+      # Commands declared by the games (ignored while a game is disabled).
       %{
-        name: :precious_command,
-        match: &(command?(&1, "precieux") or command?(&1, "précieux")),
-        handle: &TwitchService.Precious.Command.run/1
+        name: :game_command,
+        match: &TwitchService.Games.command?/1,
+        handle: &TwitchService.Games.command/1
       },
       %{
         name: :hello_command,

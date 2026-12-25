@@ -1,9 +1,8 @@
-defmodule TwitchService.Precious.Api do
-  @moduledoc "The Helix calls the game needs, made with the broadcaster's user token."
+defmodule TwitchService.Games.Twitch do
+  @moduledoc "The Helix calls the games need, made with the broadcaster's user token."
   require Logger
 
   alias TwitchService.TokenStore
-  alias TwitchService.Precious.Config
 
   @base "https://api.twitch.tv/helix"
   @rewards "/channel_points/custom_rewards"
@@ -58,6 +57,12 @@ defmodule TwitchService.Precious.Api do
     end
   end
 
+  @doc "Twitch may silently drop a whisper: `{:ok, _}` is no proof of delivery."
+  def whisper(user_id, message) do
+    params = [from_user_id: broadcaster_id(), to_user_id: user_id]
+    request(:post, "/whispers", params: params, json: %{message: String.slice(message, 0, 500)})
+  end
+
   def send_chat(message) do
     body = %{
       broadcaster_id: broadcaster_id(),
@@ -67,7 +72,7 @@ defmodule TwitchService.Precious.Api do
 
     case request(:post, "/chat/messages", json: body) do
       {:ok, %{"data" => [%{"is_sent" => false} = result]}} ->
-        Logger.warning("Precious: chat message dropped: #{inspect(result["drop_reason"])}")
+        Logger.warning("Games: chat message dropped: #{inspect(result["drop_reason"])}")
         {:error, :dropped}
 
       other ->
@@ -88,7 +93,7 @@ defmodule TwitchService.Precious.Api do
           headers: [{"client-id", TwitchService.OAuth.client_id()}],
           retry: false,
           receive_timeout: 5_000
-        ] ++ opts ++ Config.get(:req_options)
+        ] ++ opts ++ Application.get_env(:twitch_tools, :games_req_options, [])
 
       case Req.request(options) do
         {:ok, %{status: status, body: body}} when status in 200..299 ->
@@ -100,11 +105,11 @@ defmodule TwitchService.Precious.Api do
           end
 
         {:ok, %{status: status, body: body}} ->
-          Logger.error("Precious: #{method} #{path} returned #{status}: #{inspect(body)}")
+          Logger.error("Games: #{method} #{path} returned #{status}: #{inspect(body)}")
           {:error, {:api_error, status}}
 
         {:error, reason} ->
-          Logger.error("Precious: #{method} #{path} failed: #{inspect(reason)}")
+          Logger.error("Games: #{method} #{path} failed: #{inspect(reason)}")
           {:error, reason}
       end
     end

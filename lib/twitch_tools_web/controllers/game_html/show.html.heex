@@ -1,0 +1,52 @@
+<Layouts.dashboard flash={@flash}>
+  <.link href={~p"/dashboard"} class="link">&larr; Games</.link>
+  <h1 class="text-2xl font-semibold">{@meta.name}</h1>
+  <p>
+    {if @status.enabled, do: "Enabled", else: "Disabled"} ·
+    {if @status.live, do: "stream live", else: "stream offline"} ·
+    {if @status.reward_id, do: "reward created", else: "no reward yet"}
+  </p>
+  <p :if={@status.error} class="text-error">Last error: {@status.error}</p>
+
+  <form action={~p"/dashboard/games/#{@meta.key}"} method="post">
+    <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+    <h2 class="text-lg font-semibold mt-6">Reward</h2>
+    <.settings_fields fields={@common_fields} settings={@settings} />
+    <h2 class="text-lg font-semibold mt-6">Game</h2>
+    <.settings_fields fields={@fields} settings={@settings} />
+    <button class="btn btn-primary">Save</button>
+  </form>
+
+  <div class="flex flex-wrap gap-2 mt-6">
+    <form
+      :for={{name, label} <- @actions}
+      action={~p"/dashboard/games/#{@meta.key}/actions/#{name}"}
+      method="post"
+    >
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+      <button class="btn btn-sm">{label}</button>
+    </form>
+  </div>
+
+  <h2 class="text-lg font-semibold mt-6">Viewers</h2>
+  <table class="table table-sm">
+    <tbody>
+      <tr :for={viewer <- @viewers}>
+        <td>{viewer.name}</td>
+        <td>{viewer.count}</td>
+        <td>{Calendar.strftime(viewer.last, "%Y-%m-%d %H:%M UTC")}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="text-lg font-semibold mt-6">Last redemptions</h2>
+  <table class="table table-sm">
+    <tbody>
+      <tr :for={item <- @history}>
+        <td>{Calendar.strftime(item.inserted_at, "%Y-%m-%d %H:%M UTC")}</td>
+        <td>{item.user_name}</td>
+        <td>{item.outcome}</td>
+      </tr>
+    </tbody>
+  </table>
+</Layouts.dashboard>

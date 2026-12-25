@@ -21,7 +21,7 @@ defmodule TwitchTools.Application do
       TwitchToolsWeb.Endpoint,
       TwitchService.TokenStore,
       TwitchService.Chat.Broker,
-      TwitchService.Precious.Game,
+      TwitchService.Games.Supervisor,
       TwitchService.EventSub.Manager,
     ]
 

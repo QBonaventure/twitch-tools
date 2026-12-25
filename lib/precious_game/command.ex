@@ -1,10 +1,11 @@
 defmodule TwitchService.Precious.Command do
   @moduledoc "The `!precieux` chat command: top 3 of the month and the caller's score."
 
-  alias TwitchService.Precious.{Api, Scores}
+  alias TwitchService.Games.Twitch
+  alias TwitchService.Precious.Scores
 
   def run(%{user_id: user_id, user_name: user_name}) do
-    user_id |> reply(user_name) |> Api.send_chat()
+    user_id |> reply(user_name) |> Twitch.send_chat()
   end
 
   def reply(user_id, user_name) do

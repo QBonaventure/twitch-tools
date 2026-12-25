@@ -23,7 +23,8 @@ defmodule TwitchService.Precious.OverlayPlug do
   use Plug.Router
 
   alias TwitchService.Chat.Renderer
-  alias TwitchService.Precious.{Game, Scores}
+  alias TwitchService.Games
+  alias TwitchService.Precious.Scores
 
   @months ~w(janvier février mars avril mai juin juillet août septembre octobre novembre décembre)
 
@@ -69,7 +70,7 @@ defmodule TwitchService.Precious.OverlayPlug do
   defp board(params) do
     month = month(params["month"])
     rows = Scores.leaderboard(month, int(params["limit"], 10, 1, 100))
-    owner = if Process.whereis(Game), do: Game.status()
+    owner = Games.info("precious")
 
     render(month, rows, owner, params)
   end
