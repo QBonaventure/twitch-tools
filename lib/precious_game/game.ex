@@ -21,6 +21,8 @@ defmodule TwitchService.Precious.Game do
   @event_grace 180
   @retry_after 30
 
+  @require_live true
+
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: Keyword.get(opts, :name, __MODULE__))
   end
@@ -274,11 +276,13 @@ defmodule TwitchService.Precious.Game do
 
   defp handle_redemption(state, %{"id" => redemption_id} = event) do
     cond do
-      state.live == false or state.row.cooldown_remaining > 0 ->
+      (@require_live and state.live == false) or state.row.cooldown_remaining > 0 ->
+        IO.inspect "disabled"
         refund(state, redemption_id)
         state
 
       true ->
+        IO.inspect "enabled"
         # Fulfil first: Twitch refuses if this redemption was already handled
         # or refunded, so nobody gets the precious twice for one payment.
         case Api.set_redemption_status(state.row.reward_id, redemption_id, "FULFILLED") do
