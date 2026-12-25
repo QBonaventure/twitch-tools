@@ -37,7 +37,7 @@ defmodule TwitchToolsWeb.Router do
     get "/games/:key", GameController, :show
     post "/games/:key", GameController, :update
     post "/games/:key/toggle", GameController, :toggle
-    post "/games/:key/actions/:action", GameController, :action
+    post "/games/:key/actions/:action", GameController, :run_action
   end
 
   scope "/oauth2/", TwitchToolsWeb do

@@ -4,7 +4,7 @@ defmodule TwitchToolsWeb.GameController do
   alias TwitchService.{Games, OAuth, TokenStore}
   alias TwitchService.Games.Server
 
-  plug :fetch_game when action in [:show, :update, :toggle, :action]
+  plug :fetch_game when action in [:show, :update, :toggle, :run_action]
 
   def index(conn, _params) do
     games =
@@ -41,7 +41,7 @@ defmodule TwitchToolsWeb.GameController do
     redirect(conn, to: ~p"/dashboard")
   end
 
-  def action(conn, %{"action" => name}) do
+  def run_action(conn, %{"action" => name}) do
     module = conn.assigns.game
 
     if List.keymember?(module.actions(), name, 0) do
