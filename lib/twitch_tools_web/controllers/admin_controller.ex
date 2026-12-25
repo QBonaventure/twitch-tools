@@ -6,16 +6,22 @@ defmodule TwitchToolsWeb.AdminController do
   end
 
   def dashboard(conn, _params) do
-    user_id = get_session(conn, :user_id)
-    {:ok, %{access_token: access_token}} = TwitchService.TokenStore.get(user_id)
+    with user_id when is_binary(user_id) <- get_session(conn, :user_id),
+        {:ok, access_token} <- TwitchService.TokenStore.fetch_access_token(user_id),
+        {:ok, %{"data" => subscriptions}} <-
+          TwitchService.OAuth.request(
+            "https://api.twitch.tv/helix/subscriptions?broadcaster_id=" <> user_id,
+            access_token
+          ) do
+      render(conn, :dashboard, subscriptions: subscriptions, user_id: user_id)
+    else
+      # not logged in, or no token for this user
+      nil -> redirect(conn, to: "/oauth2/authorize")
+      {:error, :not_found} -> redirect(conn, to: "/oauth2/authorize")
 
-    case TwitchService.OAuth.request("https://api.twitch.tv/helix/subscriptions?broadcaster_id="<>user_id, access_token) do
-      {:ok, %{"data" => subscriptions}} ->
-        render(conn, "dashboard.html", subscriptions: subscriptions, user_id: user_id)
-
-      {:error, error} ->
+      {:error, reason} ->
         conn
-        |> put_flash(:error, error)
+        |> put_flash(:error, "Twitch error: #{inspect(reason)}")
         |> redirect(to: "/")
     end
   end
