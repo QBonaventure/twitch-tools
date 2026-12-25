@@ -1,0 +1,8 @@
+#log { font-size: 15px; }
+.chat-message {
+    padding: 1px 6px; margin-bottom: 0;
+  background: rgba(200, 0, 0, 0.35);
+}
+.chat-badges, .chat-reply { display: none; }
+.chat-emote { height: 1.3em; }
+

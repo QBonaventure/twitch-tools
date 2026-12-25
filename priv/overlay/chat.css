@@ -1,0 +1,98 @@
+/*
+  Your overlay stylesheet. Save this file and the OBS overlay updates by itself.
+  It loads after the built-in styles, so anything here wins.
+
+  Available classes:
+    .chat-log            whole list
+    .chat-message        one message (+ .chat-message--subscriber, --moderator,
+                         --broadcaster, --vip ... one per badge)
+    .chat-time           timestamp
+    .chat-badges / .chat-badge / .chat-badge--<set>
+    .chat-user           the chatter name (color comes from Twitch)
+    .chat-sep            the ":" after the name
+    .chat-text           the message body
+    .chat-emote          emote images
+    .chat-mention        @mentions
+    .chat-cheermote      bits
+    .chat-reply / .chat-reply-user / .chat-reply-text   quoted parent message
+*/
+
+#log {
+  font-size: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;   /* newest message sits at the bottom */
+  width: 420px;
+  right: auto;          /* needed: the default stretches left:0 to right:0 */
+  height: 600px;
+}
+
+.chat-message {
+  position: relative;
+  flex-shrink: 0;  
+  padding: 3px 8px;
+  margin-bottom: 2px;
+  border-radius: 6px;
+}
+
+.chat-time {
+  position: absolute;
+  top: -4px;
+  right: 5px;
+}
+
+.chat-user {
+  letter-spacing: 0.02em;
+}
+
+.chat-emote {
+  height: 1.6em;
+}
+
+
+span.chat-user {
+  position: absolute;
+  top: -8px;
+  padding: 0px 19px 8px;
+  float: left;
+  left: -10px;
+  z-index: -1;
+  background-size: cover;
+  mask-mode: alpha;
+  mask-type: alpha;
+  -webkit-mask-image: url("/overlay/chat/assets/mask.png");
+  mask-image: url("/overlay/chat/assets/mask.png");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  mask-position: center;
+  z-index: 10;
+}
+
+
+.chat-text {
+  display: block;
+  width: 100%;
+  position: relative;
+  top: -18px;
+  z-index: 20;
+}
+
+/* Example: highlight the broadcaster and moderators
+.chat-message--broadcaster { background: rgba(145, 70, 255, 0.45); }
+.chat-message--moderator   { border-left: 4px solid #00ad03; }
+*/
+
+/* Example: hide the quoted reply line
+.chat-reply { display: none; }
+*/
+
+.chat-message {
+  animation: bounce-in .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+.chat-message { transition: opacity .5s, transform .5s; }
+.chat-message.out { opacity: 0; transform: translateX(100%); }
+
+@keyframes bounce-in {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: none; }
+}

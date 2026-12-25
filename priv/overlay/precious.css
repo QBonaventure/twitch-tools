@@ -1,0 +1,25 @@
+#precious-standing {
+  padding: 12px; color: #fff;
+  font: 700 22px/1.35 system-ui, sans-serif;
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 1px 1px 2px #000;
+  width: 40%;
+}
+.precious-title {
+  font-size: 28px;
+  margin: 0;
+  color: var(--red);
+  text-align: center;
+}
+.precious-owner {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 18px;
+}
+.precious-table { width: 100%; border-collapse: collapse; }
+.precious-table td { padding: 3px 6px; }
+.precious-rank { width: 2em; text-align: right; }
+.precious-points { text-align: right; font-variant-numeric: tabular-nums; }
+.precious-row--1 { color: #ffd54a; }
+.precious-row--2 { color: #dfe6ee; }
+.precious-row--3 { color: #e8a46a; }
+.precious-row--owner .precious-name::after { content: " 💍"; }

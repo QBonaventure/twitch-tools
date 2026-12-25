@@ -1,0 +1,7 @@
+<Layouts.dashboard flash={@flash}>
+  <.link href={~p"/dashboard"} class="link">&larr; Games</.link>
+  <h1 class="text-2xl font-semibold">Subscribers</h1>
+  <ul>
+    <li :for={subscription <- @subscriptions}>{subscription["user_name"]}</li>
+  </ul>
+</Layouts.dashboard>
