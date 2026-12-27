@@ -1,67 +1,60 @@
 defmodule TwitchService.Helix do
   require Logger
-  alias TwitchService.OAuth
+  alias TwitchService.{OAuth, TokenStore}
 
   @base_url "https://api.twitch.tv/helix"
 
   @type http_method :: :get | :post | :put | :delete
-  @type token_type :: :user | :app
+  @type token_type :: :app | :broadcaster | :bot
   @type endpoint_url :: String.t()
   @type params :: map()
 
   @doc """
   Make an HTTP request to the Twitch API.
 
-  ## Parameters
-  - `http_method`: The HTTP method to use (:get, :post, :put, :delete).
-  - `token_type`: The type of token to use (:user, :app).
-  - `endpoint_url`: The URL of the endpoint.
-  - `params`: The parameters for the request.
-
-  ## Returns
-  - `{:ok, response}`: A tuple with the HTTP response.
-  - `{:error, reason}`: A tuple with the error reason.
+  `token_type` picks whose token is used: `:app`, `:broadcaster` or `:bot`.
+  `params` is the query string for GET and DELETE, the JSON body for POST and PUT.
+  A user token is refreshed, and the request retried once, after a 401.
   """
-  @spec make_request(http_method(), token_type(), endpoint_url(), params()) :: {:ok, map()} | {:error, term()}
-  def make_request(http_method, token_type, endpoint_url, params) do
-    token = get_token(token_type)
+  @spec make_request(http_method(), token_type(), endpoint_url(), params(), boolean()) ::
+          {:ok, map()} | {:error, term()}
+  def make_request(http_method, token_type, endpoint_url, params, retry? \\ true) do
+    with {:ok, access_token} <- fetch_token(token_type) do
+      headers = [
+        {"Client-ID", OAuth.client_id()},
+        {"Authorization", "Bearer #{access_token}"},
+        {"Content-Type", "application/json"}
+      ]
 
-    case token do
-      {:ok, %{"access_token" => access_token}} ->
-        headers = [{"Client-ID", OAuth.client_id()}, {"Authorization", "Bearer #{access_token}"}]
-        url = @base_url <> endpoint_url
+      case do_request(http_method, @base_url <> endpoint_url, headers, params) do
+        {:ok, %HTTPoison.Response{status_code: status, body: body}} when status in 200..299 ->
+          {:ok, decode(body)}
 
-        case do_request(http_method, url, headers, params) do
-          {:ok, %HTTPoison.Response{status_code: 200, body: body}} ->
-            {:ok, Jason.decode!(body)}
+        {:ok, %HTTPoison.Response{status_code: 401}} when retry? and token_type != :app ->
+          with {:ok, _} <- TokenStore.refresh(user_id(token_type)) do
+            make_request(http_method, token_type, endpoint_url, params, false)
+          end
 
-          {:ok, %HTTPoison.Response{status_code: status, body: body}} ->
-            Logger.error("Twitch API error: #{status} - #{body}")
-            {:error, {:api_error, status}}
+        {:ok, %HTTPoison.Response{status_code: status, body: body}} ->
+          Logger.error("Twitch API error: #{status} - #{body}")
+          {:error, {:api_error, status}}
 
-          {:error, %HTTPoison.Error{reason: reason}} ->
-            Logger.error("Twitch API error: #{inspect(reason)}")
-            {:error, {:http_error, reason}}
-        end
-
-      {:error, reason} ->
-        {:error, reason}
+        {:error, %HTTPoison.Error{reason: reason}} ->
+          Logger.error("Twitch API error: #{inspect(reason)}")
+          {:error, {:http_error, reason}}
+      end
     end
   end
 
-  defp get_token(:user) do
-    case OAuth.get_user_token() do
-      {:ok, token} -> {:ok, token}
-      {:error, reason} -> {:error, {:token_error, reason}}
-    end
-  end
+  defp fetch_token(:app), do: TokenStore.fetch_access_token(:app_access_token)
+  defp fetch_token(type), do: TokenStore.fetch_access_token(user_id(type))
 
-  defp get_token(:app) do
-    case OAuth.get_app_token() do
-      {:ok, token} -> {:ok, token}
-      {:error, reason} -> {:error, {:token_error, reason}}
-    end
-  end
+  defp user_id(:broadcaster), do: OAuth.config()[:broadcaster_id]
+  defp user_id(:bot), do: OAuth.config()[:bot_id]
+
+  # 204 No Content has an empty body
+  defp decode(""), do: %{}
+  defp decode(body), do: Jason.decode!(body)
 
   defp do_request(:get, url, headers, params) do
     HTTPoison.get(url, headers, params: params)

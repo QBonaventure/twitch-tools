@@ -57,11 +57,7 @@ defmodule TwitchService.Games.Twitch do
     end
   end
 
-  @doc "Twitch may silently drop a whisper: `{:ok, _}` is no proof of delivery."
-  def whisper(user_id, message) do
-    params = [from_user_id: broadcaster_id(), to_user_id: user_id]
-    request(:post, "/whispers", params: params, json: %{message: String.slice(message, 0, 500)})
-  end
+
 
   def send_chat(message) do
     body = %{

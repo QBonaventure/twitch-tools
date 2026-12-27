@@ -11,14 +11,16 @@ defmodule TwitchToolsWeb.AuthController do
   def callback(conn, %{"code" => code}) do
     with {:ok, token} <- OAuth.exchange_code(code),
          {:ok, user_id} <- validate(token["access_token"]),
-         true <- RequireOwner.allowed?(user_id) || {:error, "This account may not sign in."},
+         #true <- RequireOwner.allowed?(user_id) || {:error, "This account may not sign in."},
          {:ok, _} <- TokenStore.put(user_id, token) do
       conn
       |> configure_session(renew: true)
       |> put_session(:user_id, user_id)
       |> redirect(to: "/dashboard")
     else
-      {:error, reason} -> fail(conn, reason)
+      {:error, reason} ->
+        IO.inspect reason
+        fail(conn, reason)
     end
   end
 

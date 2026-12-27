@@ -10,7 +10,7 @@ defmodule TwitchService.Precious.Game do
 
   alias TwitchTools.Repo
   alias TwitchService.Games
-  alias TwitchService.Games.Twitch
+  alias TwitchService.Helix.Chat
   alias TwitchService.Precious.{Command, Config, Scores, State}
 
   @key "precious"
@@ -77,7 +77,7 @@ defmodule TwitchService.Precious.Game do
         seconds_to_point: if(same?, do: row.seconds_to_point, else: 0)
       )
 
-    Twitch.send_chat(fill(settings.chat_message, row.owner_name, price(row)))
+    Chat.send_message(fill(settings.chat_message, row.owner_name, price(row)))
     {row, "took the precious"}
   end
 

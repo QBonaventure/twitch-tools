@@ -15,6 +15,8 @@ defmodule TwitchService.Lilith.Game do
 
   alias TwitchService.Games
   alias TwitchService.Games.Twitch
+  alias TwitchService.Helix.Whispers
+  alias TwitchService.Helix.Chat
 
   @key "lilith"
   @categories ~w(nothing whisper stream redeemer legendary)
@@ -142,10 +144,12 @@ defmodule TwitchService.Lilith.Game do
       sentences ->
         sentence = Enum.random(sentences)
 
-        case Twitch.whisper(viewer.id, fill(sentence, viewer)) do
+        case Whispers.whisper(viewer.id, fill(sentence, viewer)) do
           {:ok, _} -> "whisper: #{sentence}"
           # refused (blocked, limit reached, ...): say it in chat instead
-          {:error, _} -> say("@#{viewer.name} #{sentence}", viewer) && "chat: #{sentence}"
+          {:error, er} ->
+            say("@#{viewer.name} #{sentence}", viewer) && "chat: #{sentence}"
+            IO.debug(er)
         end
     end
   end
@@ -180,7 +184,7 @@ defmodule TwitchService.Lilith.Game do
   end
 
   defp say(message, viewer) do
-    Twitch.send_chat(fill(message, viewer))
+    Chat.send_message(fill(message, viewer))
     true
   end
 

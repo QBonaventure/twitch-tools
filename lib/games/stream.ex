@@ -14,6 +14,23 @@ defmodule TwitchService.Games.Stream do
   @event_grace 180
   @retry 30
 
+
+  #############################################################################
+  ### TEMPORARY FUNCTIONS #####################################################
+  #############################################################################
+
+  def mock_stream_live(true) do
+    TwitchService.Games.Stream.set(true)
+    :sys.replace_state(TwitchService.Games.Stream, fn state ->
+      %{state | trust_until: System.monotonic_time(:second) + 3600}
+    end)
+  end
+
+  def mock_stream_live(false) do
+    TwitchService.Games.Stream.set(false)
+  end
+
+
   def start_link(_opts), do: GenServer.start_link(__MODULE__, nil, name: __MODULE__)
 
   @doc "Called on `stream.online` (true) and `stream.offline` (false)."

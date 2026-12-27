@@ -23,7 +23,8 @@ end
 config :twitch_tools, TwitchService,
   client_id: System.fetch_env!("TWITCH_CLIENT_ID"),
   client_secret: System.fetch_env!("TWITCH_CLIENT_SECRET"),
-  broadcaster_id: System.fetch_env!("TWITCH_BROADCASTER_ID")
+  broadcaster_id: System.fetch_env!("TWITCH_BROADCASTER_ID"),
+  bot_id: System.fetch_env!("TWITCH_BOT_ID")
 
 config :twitch_tools, TwitchToolsWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]

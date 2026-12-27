@@ -8,6 +8,18 @@ defmodule TwitchService.OAuth do
 
   def client_id(), do: config()[:client_id]
 
+  def authorize_bot_url do
+    query =
+      URI.encode_query(
+        client_id: config()[:client_id],
+        redirect_uri: config()[:redirect_uri],
+        response_type: "code",
+        scope: "user:write:chat user:manage:whispers"
+      )
+
+    "#{config()[:authorize_url]}?#{query}"
+  end
+
   def get_app_token do
     headers = [{"Content-Type", "application/x-www-form-urlencoded"}]
     body = URI.encode_query([

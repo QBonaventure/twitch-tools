@@ -67,10 +67,20 @@ defmodule TwitchService.Games.Server do
   def handle_call(:reload, _from, state) do
     state = advance(state)
     enabled = Games.enabled?(state.module)
+    settings = Games.settings(state.module)
+
+    game =
+      if settings.cost != state.settings.cost and
+           List.keymember?(state.module.actions(), "reset_price", 0) do
+        state.module.action("reset_price", state.game, ctx(%{state | settings: settings}))
+      else
+        state.game
+      end
 
     state = %{
       state
-      | settings: Games.settings(state.module),
+      | game: game,
+        settings: settings,
         enabled: enabled,
         # refund again what is pending when the game gets disabled
         swept?: state.swept? and enabled == state.enabled,
