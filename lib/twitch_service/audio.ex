@@ -61,6 +61,21 @@ defmodule TwitchService.Audio do
 
   def play(_file, _output, _volume), do: {:error, :invalid_volume}
 
+  @doc """
+  Like `play/3`, but returns the port running the player, owned by the caller.
+  It receives `{port, {:data, text}}` and, at the end, `{port, {:exit_status, status}}`.
+  """
+  def open(file, output, volume \\ 100)
+
+  def open(file, output, volume) when is_volume(volume) do
+    with {:ok, path} <- Files.resolve(file),
+         {:ok, device_id} <- find_enabled(output) do
+      Player.open(path, device_id, effective_volume(base_volume(), volume))
+    end
+  end
+
+  def open(_file, _output, _volume), do: {:error, :invalid_volume}
+
   @doc "Plays a short beep, to find out which device is which. Works on disabled devices too."
   def test_output(device_id), do: Player.beep(device_id, effective_volume(base_volume(), 100))
 

@@ -38,6 +38,32 @@ defmodule TwitchService.Audio.Player do
     end
   end
 
+  @doc "Starts a playback as a port of the calling process."
+  def open(path, device_id, volume) do
+    with {:ok, mpv} <- executable(),
+         {:ok, path} <- native_path(mpv, path) do
+      {:ok,
+       Port.open({:spawn_executable, mpv}, [
+         :binary,
+         :exit_status,
+         :stderr_to_stdout,
+         args: args(path, device_id, volume)
+       ])}
+    end
+  end
+
+  @doc "Cuts a playback started by `open/3`. Closing the port alone would let it finish."
+  def stop(port) do
+    with {:os_pid, pid} <- Port.info(port, :os_pid) do
+      case :os.type() do
+        {:win32, _} -> System.cmd("taskkill", ["/F", "/PID", "#{pid}"], stderr_to_stdout: true)
+        _ -> System.cmd("kill", ["#{pid}"], stderr_to_stdout: true)
+      end
+    end
+
+    :ok
+  end
+
   def beep(device_id, volume) do
     with {:ok, mpv} <- executable(), do: start(mpv, @beep, device_id, volume)
   end

@@ -26,3 +26,13 @@ Enable and name the outputs on [`/dashboard/audio`](http://localhost:4000/dashbo
 put sound files in `priv/sounds` (or set `SOUNDS_DIR`), then:
 
     TwitchService.Audio.play("airhorn.mp3", "to stream only", 80)
+
+## Queues
+
+Alerts, sounds and effects wait their turn in queues, set up and watched on
+[`/dashboard/queues`](http://localhost:4000/dashboard/queues).
+
+    TwitchService.Queues.add("Main", "sound", %{"file" => "raid.mp3", "output" => "stream"})
+
+Each item runs as its own GenServer. To add a kind of item, see
+`TwitchService.Queues.Item`.

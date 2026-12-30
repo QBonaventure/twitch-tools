@@ -42,3 +42,6 @@ config :phoenix,
 
 # No game processes in tests: they would poll Twitch and the database.
 config :twitch_tools, games: []
+
+# Queue tests start the scheduler themselves, inside the database sandbox.
+config :twitch_tools, start_queues: false
