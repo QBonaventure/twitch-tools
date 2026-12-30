@@ -16,7 +16,11 @@ defmodule TwitchService.Queues do
   alias TwitchService.Queues.{Entry, Items, Link, Queue, Rules, Scheduler}
   alias TwitchTools.Repo
 
-  @default_types %{"timer" => Items.Timer, "sound" => Items.Sound}
+  @default_types %{
+    "timer" => Items.Timer,
+    "sound" => Items.Sound,
+    "action" => TwitchService.Plugins.ActionItem
+  }
 
   @doc "The known item types, `name => module`."
   def types, do: Map.merge(@default_types, Application.get_env(:twitch_tools, :queue_items, %{}))

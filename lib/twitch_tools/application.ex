@@ -22,6 +22,7 @@ defmodule TwitchTools.Application do
       TwitchService.TokenStore,
       TwitchService.Chat.Broker,
       TwitchService.Games.Supervisor,
+      TwitchService.Plugins.Supervisor,
       TwitchService.Queues.Supervisor,
       TwitchService.EventSub.Manager,
     ]

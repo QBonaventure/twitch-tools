@@ -37,6 +37,7 @@ defmodule TwitchToolsWeb.Router do
     live_session :owner, on_mount: TwitchToolsWeb.OwnerAuth do
       live "/audio", AudioLive
       live "/queues", QueuesLive
+      live "/connections", ConnectionsLive
     end
 
     get "/subscribers", AdminController, :dashboard
