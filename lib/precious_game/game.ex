@@ -64,9 +64,6 @@ defmodule TwitchService.Precious.Game do
 
   @impl true
   def redeemed(event, row, %{settings: settings}) do
-    IO.inspect event
-    IO.inspect row
-    IO.inspect settings
     same? = row.owner_id == event["user_id"]
 
     row =
@@ -80,6 +77,7 @@ defmodule TwitchService.Precious.Game do
         seconds_to_point: if(same?, do: row.seconds_to_point, else: 0)
       )
 
+    TwitchService.Audio.play("canes_horn.wav", "Stream SFX", 40)
     Chat.send_message(fill(settings.chat_message, row.owner_name, price(row)))
     {row, "took the precious"}
   end

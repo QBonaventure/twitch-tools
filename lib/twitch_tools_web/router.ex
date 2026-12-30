@@ -33,6 +33,11 @@ defmodule TwitchToolsWeb.Router do
     pipe_through [:browser, :owner]
 
     get "/", GameController, :index
+
+    live_session :owner, on_mount: TwitchToolsWeb.OwnerAuth do
+      live "/audio", AudioLive
+    end
+
     get "/subscribers", AdminController, :dashboard
     get "/games/:key", GameController, :show
     post "/games/:key", GameController, :update

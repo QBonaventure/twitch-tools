@@ -105,6 +105,10 @@ defmodule TwitchService.Precious.Scores do
     points
   end
 
+  @spec adjust(
+          %{:id => any(), :login => any(), :name => any(), optional(any()) => any()},
+          binary() | integer() | Decimal.t()
+        ) :: any()
   @doc "Adds (or removes, never below zero) points to a viewer for this month."
   def adjust(%{id: user_id, login: login, name: name}, amount) do
     amount = Decimal.new(amount)

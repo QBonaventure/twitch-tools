@@ -16,3 +16,13 @@ Ready to run in production? Please [check our deployment guides](https://phoenix
 * Docs: https://phoenix.hexdocs.pm
 * Forum: https://elixirforum.com/c/phoenix-forum
 * Source: https://github.com/phoenixframework/phoenix
+
+## Sounds
+
+Needs [mpv](https://mpv.io/installation/). When the app runs in WSL, install mpv
+on Windows and make `mpv.com` reachable from the `PATH` (or set `MPV_PATH`).
+
+Enable and name the outputs on [`/dashboard/audio`](http://localhost:4000/dashboard/audio),
+put sound files in `priv/sounds` (or set `SOUNDS_DIR`), then:
+
+    TwitchService.Audio.play("airhorn.mp3", "to stream only", 80)

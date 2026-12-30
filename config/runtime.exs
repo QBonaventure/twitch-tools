@@ -26,6 +26,11 @@ config :twitch_tools, TwitchService,
   broadcaster_id: System.fetch_env!("TWITCH_BROADCASTER_ID"),
   bot_id: System.fetch_env!("TWITCH_BOT_ID")
 
+# Both optional: the mpv executable and the folder holding the sound files.
+config :twitch_tools, TwitchService.Audio,
+  player: System.get_env("MPV_PATH"),
+  sounds_dir: System.get_env("SOUNDS_DIR")
+
 config :twitch_tools, TwitchToolsWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
