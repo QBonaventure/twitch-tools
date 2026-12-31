@@ -66,6 +66,9 @@ public static class VoicemeeterRemote {
     public static extern int VBVMR_MacroButton_SetStatus(int button, float value, int bitmode);
 
     [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
+    public static extern int VBVMR_MacroButton_IsDirty();
+
+    [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
     public static extern int VBVMR_GetLevel(int type, int channel, out float value);
 }
 "@
@@ -126,7 +129,7 @@ public static class VoicemeeterRemote {
                         [ref]$value
                     )
 
-                    if ($result -ne 0) {
+                    if ($result -lt 0) {
                         throw "VBVMR_GetParameterFloat failed with code $result"
                     }
 
@@ -139,7 +142,7 @@ public static class VoicemeeterRemote {
                         [single]$request.value
                     )
 
-                    if ($result -ne 0) {
+                    if ($result -lt 0) {
                         throw "VBVMR_SetParameterFloat failed with code $result"
                     }
 
@@ -155,6 +158,12 @@ public static class VoicemeeterRemote {
                 'parameters_dirty' {
                     $result = [VoicemeeterRemote]::VBVMR_IsParametersDirty()
                     if ($result -lt 0) { throw "VBVMR_IsParametersDirty failed with code $result" }
+                    Send-Response @{ id = $id; ok = $true; dirty = ($result -ne 0) }
+                }
+
+                'macro_dirty' {
+                    $result = [VoicemeeterRemote]::VBVMR_MacroButton_IsDirty()
+                    if ($result -lt 0) { throw "VBVMR_MacroButton_IsDirty failed with code $result" }
                     Send-Response @{ id = $id; ok = $true; dirty = ($result -ne 0) }
                 }
 
