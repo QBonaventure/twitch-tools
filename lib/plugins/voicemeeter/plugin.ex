@@ -91,8 +91,10 @@ defmodule TwitchService.Plugins.Voicemeeter do
   end
 
   defp strip_index(value, type) do
+    strip_count = strip_count(type)
+
     case Integer.parse(value) do
-      {index, ""} when index >= 0 and index < strip_count(type) -> {:ok, index}
+      {index, ""} when index >= 0 and index < strip_count -> {:ok, index}
       _ -> {:error, "invalid strip"}
     end
   end
