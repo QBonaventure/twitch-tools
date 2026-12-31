@@ -76,6 +76,16 @@ defmodule TwitchService.Plugins.Voicemeeter do
     set_parameter(connection, "Bus[#{bus}].Gain", gain)
   end
 
+  @doc """
+  Executes a Voicemeeter parameter script. This supports string-valued parameters,
+  relative assignments and multi-parameter updates from the Remote API.
+  """
+  def set_parameters(connection, script) when is_binary(script) do
+    with_client(connection, fn client ->
+      Client.request(client, "script", %{"script" => script})
+    end)
+  end
+
   @doc "Runs a Voicemeeter special command (for example, Command.Show or Command.Restart)."
   def command(connection, name, value \\ 1.0) when is_binary(name) and is_number(value) do
     set_parameter(connection, name, value)
