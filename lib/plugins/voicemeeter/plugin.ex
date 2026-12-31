@@ -107,6 +107,12 @@ defmodule TwitchService.Plugins.Voicemeeter do
     |> boolean_dirty()
   end
 
+  @doc "Returns whether MacroButton states have changed since the last check."
+  def macro_buttons_dirty?(connection) do
+    with_client(connection, &Client.request(&1, "macro_dirty"))
+    |> boolean_dirty()
+  end
+
   @doc "Reads a MacroButton state (0-based logical button index)."
   def macro_button_status(connection, button) when is_integer(button) and button >= 0 do
     with_client(connection, &Client.request(&1, "macro_get", %{"button" => button}))
