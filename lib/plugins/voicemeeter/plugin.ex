@@ -9,6 +9,11 @@ defmodule TwitchService.Plugins.Voicemeeter do
 
   alias TwitchService.Plugins.Voicemeeter.Client
 
+  @doc "Returns the running Voicemeeter edition and connection status."
+  def status(connection) do
+    with_client(connection, &Client.request(&1, "status"))
+  end
+
   @doc """
   Starts a Voicemeeter edition through the Remote API.
   Type: 1 = Standard, 2 = Banana, 3 = Potato.
