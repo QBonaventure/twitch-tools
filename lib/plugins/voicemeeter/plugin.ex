@@ -46,7 +46,7 @@ defmodule TwitchService.Plugins.Voicemeeter do
   end
 
   @doc "Reads a strip's mute state."
-  def strip_muted?(connection, strip) do
+  def get_strip_mute(connection, strip) do
     get_parameter(connection, "Strip[#{strip}].Mute")
     |> boolean_parameter()
   end
@@ -58,13 +58,13 @@ defmodule TwitchService.Plugins.Voicemeeter do
 
   @doc "Toggles a strip's mute state."
   def toggle_strip_mute(connection, strip) do
-    with {:ok, muted} <- strip_muted?(connection, strip) do
+    with {:ok, muted} <- get_strip_mute(connection, strip) do
       set_strip_mute(connection, strip, not muted)
     end
   end
 
   @doc "Reads a bus's mute state."
-  def bus_muted?(connection, bus) do
+  def get_bus_mute(connection, bus) do
     get_parameter(connection, "Bus[#{bus}].Mute")
     |> boolean_parameter()
   end
@@ -76,7 +76,7 @@ defmodule TwitchService.Plugins.Voicemeeter do
 
   @doc "Toggles a bus's mute state."
   def toggle_bus_mute(connection, bus) do
-    with {:ok, muted} <- bus_muted?(connection, bus) do
+    with {:ok, muted} <- get_bus_mute(connection, bus) do
       set_bus_mute(connection, bus, not muted)
     end
   end
