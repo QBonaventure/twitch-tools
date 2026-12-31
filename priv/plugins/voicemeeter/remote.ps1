@@ -50,6 +50,9 @@ public static class VoicemeeterRemote {
     [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall, CharSet = CharSet.Ansi)]
     public static extern int VBVMR_SetParameterFloat(string name, float value);
 
+    [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall, CharSet = CharSet.Ansi)]
+    public static extern int VBVMR_SetParameters(string script);
+
     [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
     public static extern int VBVMR_IsParametersDirty();
 
@@ -132,6 +135,12 @@ public static class VoicemeeterRemote {
                     }
 
                     Send-Response @{ id = $id; ok = $true }
+                }
+
+                'script' {
+                    $result = [VoicemeeterRemote]::VBVMR_SetParameters([string]$request.script)
+                    if ($result -lt 0) { throw "VBVMR_SetParameters failed with code $result" }
+                    Send-Response @{ id = $id; ok = $true; code = $result }
                 }
 
                 'parameters_dirty' {
