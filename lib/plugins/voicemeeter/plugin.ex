@@ -132,6 +132,18 @@ defmodule TwitchService.Plugins.Voicemeeter do
     end)
   end
 
+  @doc "Lists audio input devices available to Voicemeeter."
+  def input_devices(connection) do
+    with_client(connection, &Client.request(&1, "input_devices"))
+    |> devices_result()
+  end
+
+  @doc "Lists audio output devices available to Voicemeeter."
+  def output_devices(connection) do
+    with_client(connection, &Client.request(&1, "output_devices"))
+    |> devices_result()
+  end
+
   @doc "Reads a real-time level meter. Types and channel indexes follow the Remote API."
   def level(connection, type, channel)
       when is_integer(type) and is_integer(channel) do
@@ -156,6 +168,8 @@ defmodule TwitchService.Plugins.Voicemeeter do
   defp boolean_dirty(error), do: error
 
   defp value_result({:ok, %{"value" => value}}), do: {:ok, value}
+  defp devices_result({:ok, %{"devices" => devices}}), do: {:ok, devices}
+  defp devices_result(error), do: error
   defp value_result(error), do: error
 
   @impl true
