@@ -3,6 +3,7 @@ $dllPath = $args[0]
 $loggedIn = $false
 $parametersChanged = $false
 $macroButtonsChanged = $false
+$pollCount = 0
 
 function Send-Response($response) {
     [Console]::Out.WriteLine(($response | ConvertTo-Json -Compress -Depth 4))
@@ -193,11 +194,14 @@ public static class VoicemeeterRemote {
                     }
                     if ($parameterResult -ne 0) { $parametersChanged = $true }
 
-                    $macroResult = [VoicemeeterRemote]::VBVMR_MacroButton_IsDirty()
-                    if ($macroResult -lt 0) {
-                        throw "VBVMR_MacroButton_IsDirty failed with code $macroResult"
+                    $pollCount++
+                    if (($pollCount % 5) -eq 0) {
+                        $macroResult = [VoicemeeterRemote]::VBVMR_MacroButton_IsDirty()
+                        if ($macroResult -lt 0) {
+                            throw "VBVMR_MacroButton_IsDirty failed with code $macroResult"
+                        }
+                        if ($macroResult -ne 0) { $macroButtonsChanged = $true }
                     }
-                    if ($macroResult -ne 0) { $macroButtonsChanged = $true }
 
                     Send-Response @{ id = $id; ok = $true }
                 }
