@@ -44,6 +44,9 @@ public static class VoicemeeterRemote {
     [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
     public static extern int VBVMR_GetVoicemeeterType(out int type);
 
+    [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
+    public static extern int VBVMR_RunVoicemeeter(int type);
+
     [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall, CharSet = CharSet.Ansi)]
     public static extern int VBVMR_GetParameterFloat(string name, out float value);
 
@@ -108,6 +111,12 @@ public static class VoicemeeterRemote {
                         running = $engine.running
                         type = $engine.type
                     }
+                }
+
+                'run' {
+                    $result = [VoicemeeterRemote]::VBVMR_RunVoicemeeter([int]$request.type)
+                    if ($result -lt 0) { throw "VBVMR_RunVoicemeeter failed with code $result" }
+                    Send-Response @{ id = $id; ok = $true; code = $result }
                 }
 
                 'get' {
