@@ -9,6 +9,124 @@ defmodule TwitchService.Plugins.Voicemeeter do
 
   alias TwitchService.Plugins.Voicemeeter.Client
 
+  @doc """
+  Reads a Voicemeeter floating-point parameter.
+
+  The connection is its configured name or database ID.
+  """
+  def get_parameter(connection, parameter) when is_binary(parameter) do
+    with_client(connection, &Client.request(&1, "get", %{"parameter" => parameter}))
+  end
+
+  @doc """
+  Sets a Voicemeeter floating-point parameter.
+
+  See the Remote API parameter reference for supported names and value ranges.
+  """
+  def set_parameter(connection, parameter, value)
+      when is_binary(parameter) and is_number(value) do
+    with_client(connection, fn client ->
+      Client.request(client, "set", %{"parameter" => parameter, "value" => value})
+    end)
+  end
+
+  @doc "Reads a strip's mute state."
+  def strip_muted?(connection, strip) do
+    get_parameter(connection, "Strip[#{strip}].Mute")
+    |> boolean_parameter()
+  end
+
+  @doc "Mutes or unmutes a strip."
+  def set_strip_mute(connection, strip, muted) when is_boolean(muted) do
+    set_parameter(connection, "Strip[#{strip}].Mute", if(muted, do: 1.0, else: 0.0))
+  end
+
+  @doc "Toggles a strip's mute state."
+  def toggle_strip_mute(connection, strip) do
+    with {:ok, muted} <- strip_muted?(connection, strip) do
+      set_strip_mute(connection, strip, not muted)
+    end
+  end
+
+  @doc "Reads a bus's mute state."
+  def bus_muted?(connection, bus) do
+    get_parameter(connection, "Bus[#{bus}].Mute")
+    |> boolean_parameter()
+  end
+
+  @doc "Mutes or unmutes a bus."
+  def set_bus_mute(connection, bus, muted) when is_boolean(muted) do
+    set_parameter(connection, "Bus[#{bus}].Mute", if(muted, do: 1.0, else: 0.0))
+  end
+
+  @doc "Toggles a bus's mute state."
+  def toggle_bus_mute(connection, bus) do
+    with {:ok, muted} <- bus_muted?(connection, bus) do
+      set_bus_mute(connection, bus, not muted)
+    end
+  end
+
+  @doc "Sets a strip's gain in dB."
+  def set_strip_gain(connection, strip, gain) when is_number(gain) do
+    set_parameter(connection, "Strip[#{strip}].Gain", gain)
+  end
+
+  @doc "Sets a bus's gain in dB."
+  def set_bus_gain(connection, bus, gain) when is_number(gain) do
+    set_parameter(connection, "Bus[#{bus}].Gain", gain)
+  end
+
+  @doc "Runs a Voicemeeter special command (for example, Command.Show or Command.Restart)."
+  def command(connection, name, value \\ 1.0) when is_binary(name) and is_number(value) do
+    set_parameter(connection, name, value)
+  end
+
+  @doc "Returns whether Voicemeeter parameters have changed since the last check."
+  def parameters_dirty?(connection) do
+    with_client(connection, &Client.request(&1, "parameters_dirty"))
+    |> boolean_dirty()
+  end
+
+  @doc "Reads a MacroButton state (0-based logical button index)."
+  def macro_button_status(connection, button) when is_integer(button) and button >= 0 do
+    with_client(connection, &Client.request(&1, "macro_get", %{"button" => button}))
+    |> value_result()
+  end
+
+  @doc "Sets a MacroButton state (0 = released, 1 = pressed)."
+  def set_macro_button_status(connection, button, value)
+      when is_integer(button) and button >= 0 and is_number(value) do
+    with_client(connection, fn client ->
+      Client.request(client, "macro_set", %{"button" => button, "value" => value})
+    end)
+  end
+
+  @doc "Reads a real-time level meter. Types and channel indexes follow the Remote API."
+  def level(connection, type, channel)
+      when is_integer(type) and is_integer(channel) do
+    with_client(connection, fn client ->
+      Client.request(client, "level", %{"type" => type, "channel" => channel})
+    end)
+    |> value_result()
+  end
+
+  defp with_client(connection, fun) do
+    case TwitchService.Plugins.client(connection) do
+      {:ok, __MODULE__, client} -> fun.(client)
+      {:ok, _plugin, _client} -> {:error, :wrong_plugin}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp boolean_parameter({:ok, %{"value" => value}}), do: {:ok, value >= 0.5}
+  defp boolean_parameter(error), do: error
+
+  defp boolean_dirty({:ok, %{"dirty" => dirty}}), do: {:ok, dirty}
+  defp boolean_dirty(error), do: error
+
+  defp value_result({:ok, %{"value" => value}}), do: {:ok, value}
+  defp value_result(error), do: error
+
   @impl true
   def id, do: "voicemeeter"
 
