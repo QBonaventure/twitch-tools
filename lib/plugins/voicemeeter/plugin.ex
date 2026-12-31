@@ -10,6 +10,16 @@ defmodule TwitchService.Plugins.Voicemeeter do
   alias TwitchService.Plugins.Voicemeeter.Client
 
   @doc """
+  Starts a Voicemeeter edition through the Remote API.
+  Type: 1 = Standard, 2 = Banana, 3 = Potato.
+  """
+  def run_voicemeeter(connection, type) when type in [1, 2, 3] do
+    with_client(connection, fn client ->
+      Client.request(client, "run", %{"type" => type})
+    end)
+  end
+
+  @doc """
   Reads a Voicemeeter floating-point parameter.
 
   The connection is its configured name or database ID.
