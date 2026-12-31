@@ -49,6 +49,18 @@ public static class VoicemeeterRemote {
 
     [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall, CharSet = CharSet.Ansi)]
     public static extern int VBVMR_SetParameterFloat(string name, float value);
+
+    [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
+    public static extern int VBVMR_IsParametersDirty();
+
+    [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
+    public static extern int VBVMR_MacroButton_GetStatus(int button, out float value, int bitmode);
+
+    [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
+    public static extern int VBVMR_MacroButton_SetStatus(int button, float value, int bitmode);
+
+    [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
+    public static extern int VBVMR_GetLevel(int type, int channel, out float value);
 }
 "@
 
@@ -120,6 +132,38 @@ public static class VoicemeeterRemote {
                     }
 
                     Send-Response @{ id = $id; ok = $true }
+                }
+
+                'parameters_dirty' {
+                    $result = [VoicemeeterRemote]::VBVMR_IsParametersDirty()
+                    if ($result -lt 0) { throw "VBVMR_IsParametersDirty failed with code $result" }
+                    Send-Response @{ id = $id; ok = $true; dirty = ($result -ne 0) }
+                }
+
+                'macro_get' {
+                    $value = [single]0
+                    $result = [VoicemeeterRemote]::VBVMR_MacroButton_GetStatus(
+                        [int]$request.button, [ref]$value, 64
+                    )
+                    if ($result -lt 0) { throw "VBVMR_MacroButton_GetStatus failed with code $result" }
+                    Send-Response @{ id = $id; ok = $true; value = $value }
+                }
+
+                'macro_set' {
+                    $result = [VoicemeeterRemote]::VBVMR_MacroButton_SetStatus(
+                        [int]$request.button, [single]$request.value, 64
+                    )
+                    if ($result -lt 0) { throw "VBVMR_MacroButton_SetStatus failed with code $result" }
+                    Send-Response @{ id = $id; ok = $true }
+                }
+
+                'level' {
+                    $value = [single]0
+                    $result = [VoicemeeterRemote]::VBVMR_GetLevel(
+                        [int]$request.type, [int]$request.channel, [ref]$value
+                    )
+                    if ($result -lt 0) { throw "VBVMR_GetLevel failed with code $result" }
+                    Send-Response @{ id = $id; ok = $true; value = $value }
                 }
 
                 'logout' {
