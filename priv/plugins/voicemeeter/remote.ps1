@@ -98,19 +98,25 @@ public static class VoicemeeterRemote {
     }
 
     $loggedIn = $true
-    $initialParameterState = [VoicemeeterRemote]::VBVMR_IsParametersDirty()
-    if ($initialParameterState -lt 0) {
-        throw "VBVMR_IsParametersDirty failed with code $initialParameterState"
-    }
-    $parametersChanged = ($initialParameterState -ne 0)
-
-    $initialMacroButtonState = [VoicemeeterRemote]::VBVMR_MacroButton_IsDirty()
-    if ($initialMacroButtonState -lt 0) {
-        throw "VBVMR_MacroButton_IsDirty failed with code $initialMacroButtonState"
-    }
-    $macroButtonsChanged = ($initialMacroButtonState -ne 0)
-
     $engine = Get-EngineStatus
+
+    if ($engine.running) {
+        $initialParameterState = [VoicemeeterRemote]::VBVMR_IsParametersDirty()
+        if ($initialParameterState -ge 0) {
+            $parametersChanged = ($initialParameterState -ne 0)
+        }
+        elseif ($initialParameterState -ne -2) {
+            throw "VBVMR_IsParametersDirty failed with code $initialParameterState"
+        }
+
+        $initialMacroButtonState = [VoicemeeterRemote]::VBVMR_MacroButton_IsDirty()
+        if ($initialMacroButtonState -ge 0) {
+            $macroButtonsChanged = ($initialMacroButtonState -ne 0)
+        }
+        elseif ($initialMacroButtonState -ne -2) {
+            throw "VBVMR_MacroButton_IsDirty failed with code $initialMacroButtonState"
+        }
+    }
 
     Send-Response @{
         id = 'ready'
@@ -150,10 +156,23 @@ public static class VoicemeeterRemote {
                 }
 
                 'get' {
-                    # Refresh the dirty flag immediately before reading the parameter.
-                    $dirty = [VoicemeeterRemote]::VBVMR_IsParametersDirty()
-                    if ($dirty -lt 0) { throw "VBVMR_IsParametersDirty failed with code $dirty" }
-                    if ($dirty -ne 0) { $parametersChanged = $true }
+                    # Wait until Voicemeeter has finished publishing its latest parameter state.
+                    $attempt = 0
+                    do {
+                        $dirty = [VoicemeeterRemote]::VBVMR_IsParametersDirty()
+                        if ($dirty -lt 0 -and $dirty -ne -2) {
+                            throw "VBVMR_IsParametersDirty failed with code $dirty"
+                        }
+                        if ($dirty -gt 0) {
+                            $parametersChanged = $true
+                            Start-Sleep -Milliseconds 10
+                        }
+                        $attempt++
+                    } while ($dirty -gt 0 -and $attempt -lt 10)
+
+                    if ($dirty -gt 0) {
+                        throw "Voicemeeter parameters are still being updated"
+                    }
 
                     $value = [single]0
                     $result = [VoicemeeterRemote]::VBVMR_GetParameterFloat(
@@ -189,18 +208,18 @@ public static class VoicemeeterRemote {
 
                 'poll' {
                     $parameterResult = [VoicemeeterRemote]::VBVMR_IsParametersDirty()
-                    if ($parameterResult -lt 0) {
+                    if ($parameterResult -lt 0 -and $parameterResult -ne -2) {
                         throw "VBVMR_IsParametersDirty failed with code $parameterResult"
                     }
-                    if ($parameterResult -ne 0) { $parametersChanged = $true }
+                    if ($parameterResult -gt 0) { $parametersChanged = $true }
 
                     $pollCount++
                     if (($pollCount % 5) -eq 0) {
                         $macroResult = [VoicemeeterRemote]::VBVMR_MacroButton_IsDirty()
-                        if ($macroResult -lt 0) {
+                        if ($macroResult -lt 0 -and $macroResult -ne -2) {
                             throw "VBVMR_MacroButton_IsDirty failed with code $macroResult"
                         }
-                        if ($macroResult -ne 0) { $macroButtonsChanged = $true }
+                        if ($macroResult -gt 0) { $macroButtonsChanged = $true }
                     }
 
                     Send-Response @{ id = $id; ok = $true }
