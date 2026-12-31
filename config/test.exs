@@ -45,3 +45,4 @@ config :twitch_tools, games: []
 
 # Queue tests start the scheduler themselves, inside the database sandbox.
 config :twitch_tools, start_queues: false
+config :twitch_tools, start_plugins: false

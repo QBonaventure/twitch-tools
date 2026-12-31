@@ -36,3 +36,12 @@ Alerts, sounds and effects wait their turn in queues, set up and watched on
 
 Each item runs as its own GenServer. To add a kind of item, see
 `TwitchService.Queues.Item`.
+
+## Connections
+
+OBS, and later other services and devices, are set up on
+[`/dashboard/connections`](http://localhost:4000/dashboard/connections). In OBS,
+enable the server in Tools > WebSocket Server Settings.
+
+Each one is a plugin: a folder under `lib/plugins/` and an entry in
+`config :twitch_tools, :plugins`. See `TwitchService.Plugins.Plugin`.

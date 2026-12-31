@@ -71,7 +71,6 @@ defmodule TwitchService.Precious.OverlayPlug do
   defp board(params) do
     month = month(params["month"])
     max = int(params["max"], 10, 1, 100)
-    IO.inspect month
     rows = Scores.leaderboard(month, int(params["limit"], 10, 1, 100))
     owner = Games.info("precious")
 
