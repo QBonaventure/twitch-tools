@@ -8,13 +8,10 @@ function Send-Response($response) {
 }
 
 function Get-EngineStatus {
-    $dirty = [VoicemeeterRemote]::VBVMR_IsParametersDirty()
-    if ($dirty -lt 0) {
-        return @{ running = $false; type = 0 }
-    }
+    $type = 0
+    $result = [VoicemeeterRemote]::VBVMR_GetVoicemeeterType([ref]$type)
 
-    $type = [VoicemeeterRemote]::VBVMR_GetVoicemeeterType()
-    if ($type -lt 1 -or $type -gt 3) {
+    if ($result -ne 0 -or $type -lt 1 -or $type -gt 3) {
         return @{ running = $false; type = 0 }
     }
 
@@ -45,10 +42,7 @@ public static class VoicemeeterRemote {
     public static extern int VBVMR_Logout();
 
     [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
-    public static extern int VBVMR_IsParametersDirty();
-
-    [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
-    public static extern int VBVMR_GetVoicemeeterType();
+    public static extern int VBVMR_GetVoicemeeterType(out int type);
 
     [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall, CharSet = CharSet.Ansi)]
     public static extern int VBVMR_GetParameterFloat(string name, out float value);
