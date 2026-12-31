@@ -69,6 +69,7 @@ defmodule TwitchService.Plugins.Voicemeeter.Client do
     case Jason.decode(line) do
       {:ok, %{"id" => "ready", "ok" => true}} ->
         send(state.owner, {:plugin_connected, self()})
+        Process.send_after(self(), :poll, 10)
         {:noreply, %{state | ready?: true}}
 
       {:ok, %{"id" => "ready", "ok" => false, "error" => reason}} ->
@@ -89,6 +90,18 @@ defmodule TwitchService.Plugins.Voicemeeter.Client do
         {:noreply, state}
     end
   end
+
+  def handle_info(:poll, %{ready?: true} = state) do
+    request = Jason.encode!(%{"id" => "poll", "op" => "poll"})
+
+    if Port.command(state.port, request <> "\n") do
+      Process.send_after(self(), :poll, 10)
+    end
+
+    {:noreply, state}
+  end
+
+  def handle_info(:poll, state), do: {:noreply, state}
 
   def handle_info({port, {:exit_status, status}}, %{port: port} = state) do
     reason = "Voicemeeter Remote API helper exited (#{status})"
