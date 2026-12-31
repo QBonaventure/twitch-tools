@@ -1,6 +1,8 @@
 $ErrorActionPreference = 'Stop'
 $dllPath = $args[0]
 $loggedIn = $false
+$parametersChanged = $false
+$macroButtonsChanged = $false
 
 function Send-Response($response) {
     [Console]::Out.WriteLine(($response | ConvertTo-Json -Compress -Depth 4))
@@ -95,6 +97,18 @@ public static class VoicemeeterRemote {
     }
 
     $loggedIn = $true
+    $initialParameterState = [VoicemeeterRemote]::VBVMR_IsParametersDirty()
+    if ($initialParameterState -lt 0) {
+        throw "VBVMR_IsParametersDirty failed with code $initialParameterState"
+    }
+    $parametersChanged = ($initialParameterState -ne 0)
+
+    $initialMacroButtonState = [VoicemeeterRemote]::VBVMR_MacroButton_IsDirty()
+    if ($initialMacroButtonState -lt 0) {
+        throw "VBVMR_MacroButton_IsDirty failed with code $initialMacroButtonState"
+    }
+    $macroButtonsChanged = ($initialMacroButtonState -ne 0)
+
     $engine = Get-EngineStatus
 
     Send-Response @{
@@ -135,6 +149,11 @@ public static class VoicemeeterRemote {
                 }
 
                 'get' {
+                    # Refresh the dirty flag immediately before reading the parameter.
+                    $dirty = [VoicemeeterRemote]::VBVMR_IsParametersDirty()
+                    if ($dirty -lt 0) { throw "VBVMR_IsParametersDirty failed with code $dirty" }
+                    if ($dirty -ne 0) { $parametersChanged = $true }
+
                     $value = [single]0
                     $result = [VoicemeeterRemote]::VBVMR_GetParameterFloat(
                         [string]$request.parameter,
@@ -167,16 +186,30 @@ public static class VoicemeeterRemote {
                     Send-Response @{ id = $id; ok = $true; code = $result }
                 }
 
+                'poll' {
+                    $parameterResult = [VoicemeeterRemote]::VBVMR_IsParametersDirty()
+                    if ($parameterResult -lt 0) {
+                        throw "VBVMR_IsParametersDirty failed with code $parameterResult"
+                    }
+                    if ($parameterResult -ne 0) { $parametersChanged = $true }
+
+                    $macroResult = [VoicemeeterRemote]::VBVMR_MacroButton_IsDirty()
+                    if ($macroResult -lt 0) {
+                        throw "VBVMR_MacroButton_IsDirty failed with code $macroResult"
+                    }
+                    if ($macroResult -ne 0) { $macroButtonsChanged = $true }
+
+                    Send-Response @{ id = $id; ok = $true }
+                }
+
                 'parameters_dirty' {
-                    $result = [VoicemeeterRemote]::VBVMR_IsParametersDirty()
-                    if ($result -lt 0) { throw "VBVMR_IsParametersDirty failed with code $result" }
-                    Send-Response @{ id = $id; ok = $true; dirty = ($result -ne 0) }
+                    Send-Response @{ id = $id; ok = $true; dirty = $parametersChanged }
+                    $parametersChanged = $false
                 }
 
                 'macro_dirty' {
-                    $result = [VoicemeeterRemote]::VBVMR_MacroButton_IsDirty()
-                    if ($result -lt 0) { throw "VBVMR_MacroButton_IsDirty failed with code $result" }
-                    Send-Response @{ id = $id; ok = $true; dirty = ($result -ne 0) }
+                    Send-Response @{ id = $id; ok = $true; dirty = $macroButtonsChanged }
+                    $macroButtonsChanged = $false
                 }
 
                 'macro_get' {
