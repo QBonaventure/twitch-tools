@@ -9,7 +9,8 @@ import Config
 
 config :twitch_tools,
   ecto_repos: [TwitchTools.Repo],
-  generators: [timestamp_type: :utc_datetime]
+  generators: [timestamp_type: :utc_datetime],
+  plugins: [TwitchService.Plugins.Obs, TwitchService.Plugins.Voicemeeter]
 
 # Services and devices the app can drive, each in its own folder under lib/plugins
 config :twitch_tools, plugins: [TwitchService.Plugins.Obs]
@@ -27,16 +28,13 @@ config :twitch_tools, TwitchToolsWeb.Endpoint,
 
 # Configure LiveView
 config :phoenix_live_view,
-  # the attribute set on all root tags. Used for Phoenix.LiveView.ColocatedCSS.
+  # the attribute set on all root tags. Used for colocated CSS.
   root_tag_attribute: "phx-r"
 
 # Configure the mailer
 #
 # By default it uses the "Local" adapter which stores the emails
-# locally. You can see the emails in your browser, at "/dev/mailbox".
-#
-# For production it's recommended to configure a different adapter
-# at the `config/runtime.exs`.
+# locally. For production, configure a different adapter in runtime.exs.
 config :twitch_tools, TwitchTools.Mailer, adapter: Swoosh.Adapters.Local
 
 # Configure esbuild (the version is required)
