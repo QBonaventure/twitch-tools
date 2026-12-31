@@ -70,6 +70,18 @@ public static class VoicemeeterRemote {
 
     [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
     public static extern int VBVMR_GetLevel(int type, int channel, out float value);
+
+    [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
+    public static extern int VBVMR_Input_GetDeviceNumber();
+
+    [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall, CharSet = CharSet.Ansi)]
+    public static extern int VBVMR_Input_GetDeviceDescA(int index, out int type, System.Text.StringBuilder name, System.Text.StringBuilder hardwareId);
+
+    [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall)]
+    public static extern int VBVMR_Output_GetDeviceNumber();
+
+    [DllImport("VoicemeeterRemote64.dll", CallingConvention = CallingConvention.StdCall, CharSet = CharSet.Ansi)]
+    public static extern int VBVMR_Output_GetDeviceDescA(int index, out int type, System.Text.StringBuilder name, System.Text.StringBuilder hardwareId);
 }
 "@
 
@@ -182,6 +194,40 @@ public static class VoicemeeterRemote {
                     )
                     if ($result -lt 0) { throw "VBVMR_MacroButton_SetStatus failed with code $result" }
                     Send-Response @{ id = $id; ok = $true }
+                }
+
+                'input_devices' {
+                    $count = [VoicemeeterRemote]::VBVMR_Input_GetDeviceNumber()
+                    if ($count -lt 0) { throw "VBVMR_Input_GetDeviceNumber failed with code $count" }
+                    $devices = @()
+                    for ($index = 0; $index -lt $count; $index++) {
+                        $deviceType = 0
+                        $name = New-Object System.Text.StringBuilder 512
+                        $hardwareId = New-Object System.Text.StringBuilder 512
+                        $result = [VoicemeeterRemote]::VBVMR_Input_GetDeviceDescA(
+                            $index, [ref]$deviceType, $name, $hardwareId
+                        )
+                        if ($result -lt 0) { throw "VBVMR_Input_GetDeviceDescA failed with code $result" }
+                        $devices += @{ index = $index; type = $deviceType; name = $name.ToString(); hardware_id = $hardwareId.ToString() }
+                    }
+                    Send-Response @{ id = $id; ok = $true; devices = @($devices) }
+                }
+
+                'output_devices' {
+                    $count = [VoicemeeterRemote]::VBVMR_Output_GetDeviceNumber()
+                    if ($count -lt 0) { throw "VBVMR_Output_GetDeviceNumber failed with code $count" }
+                    $devices = @()
+                    for ($index = 0; $index -lt $count; $index++) {
+                        $deviceType = 0
+                        $name = New-Object System.Text.StringBuilder 512
+                        $hardwareId = New-Object System.Text.StringBuilder 512
+                        $result = [VoicemeeterRemote]::VBVMR_Output_GetDeviceDescA(
+                            $index, [ref]$deviceType, $name, $hardwareId
+                        )
+                        if ($result -lt 0) { throw "VBVMR_Output_GetDeviceDescA failed with code $result" }
+                        $devices += @{ index = $index; type = $deviceType; name = $name.ToString(); hardware_id = $hardwareId.ToString() }
+                    }
+                    Send-Response @{ id = $id; ok = $true; devices = @($devices) }
                 }
 
                 'level' {
