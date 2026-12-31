@@ -11,6 +11,9 @@ config :twitch_tools,
   ecto_repos: [TwitchTools.Repo],
   generators: [timestamp_type: :utc_datetime]
 
+# Services and devices the app can drive, each in its own folder under lib/plugins
+config :twitch_tools, plugins: [TwitchService.Plugins.Obs]
+
 # Configure the endpoint
 config :twitch_tools, TwitchToolsWeb.Endpoint,
   url: [host: "localhost"],
