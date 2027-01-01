@@ -17,4 +17,10 @@ defmodule TwitchService.Plugins.Obs.Boxes.MetersTest do
     assert {[{"music", 2}], %{"music" => [-60.0, -60.0]}} =
              Meters.read([{"music", []}], %{"music" => 2})
   end
+
+  test "limits keep the digits, and an empty one is left to its default" do
+    assert Meters.limits(%{"red" => "-18", "orange" => "28"}) == %{"red" => 18, "orange" => 28}
+    assert Meters.limits(%{"red" => "", "orange" => "900"}) == %{"orange" => 60}
+    assert Meters.limits(%{"red" => "abc", "orange" => ""}) == %{}
+  end
 end

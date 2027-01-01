@@ -1,8 +1,8 @@
 defmodule TwitchService.Plugins.Obs.Boxes.Meters do
   @moduledoc """
   Vertical VU meters of the OBS inputs, looking like OBS's, with mute buttons.
-  In edit mode they can be put in order and hidden, one setting per connection
-  for all scenes.
+  In edit mode they can be put in order, hidden, and given their own orange and
+  red limits, one setting per connection for all scenes.
 
   Levels are pushed to the browser, which animates them: a page is only rendered
   again when inputs or settings change.
@@ -15,9 +15,8 @@ defmodule TwitchService.Plugins.Obs.Boxes.Meters do
 
   # bottom of the meters, in dB
   @floor -60
-  # where orange and red begin
-  @orange -20
-  @red -10
+  # where orange and red begin unless set otherwise, typed as positive numbers
+  @defaults %{"orange" => 20, "red" => 10}
 
   @impl TwitchToolsWeb.Box
   def box, do: %{id: "obs_meters", name: "OBS: audio meters"}
@@ -34,7 +33,8 @@ defmodule TwitchService.Plugins.Obs.Boxes.Meters do
         inputs: [],
         muted: %{},
         order: settings["order"] || [],
-        hidden: settings["hidden"] || []
+        hidden: settings["hidden"] || [],
+        colors: settings["colors"] || %{}
       )
 
     {:ok, Box.mount(socket, __MODULE__, session, nil)}
@@ -133,6 +133,18 @@ defmodule TwitchService.Plugins.Obs.Boxes.Meters do
 
   def handle_event("toggle_hidden", _params, socket), do: {:noreply, socket}
 
+  def handle_event("colors", %{"input" => input} = typed, %{assigns: %{editing: true}} = socket) do
+    colors =
+      case limits(typed) do
+        empty when empty == %{} -> Map.delete(socket.assigns.colors, input)
+        limits -> Map.put(socket.assigns.colors, input, limits)
+      end
+
+    {:noreply, save(assign(socket, colors: colors))}
+  end
+
+  def handle_event("colors", _params, socket), do: {:noreply, socket}
+
   def handle_event("mute", %{"input" => input}, socket) do
     with {:ok, client} <- Box.client(socket),
          do: Client.request(client, "ToggleInputMute", %{inputName: input})
@@ -141,8 +153,31 @@ defmodule TwitchService.Plugins.Obs.Boxes.Meters do
   end
 
   defp save(%{assigns: assigns} = socket) do
-    BoxSettings.put(key(assigns.id), %{"order" => assigns.order, "hidden" => assigns.hidden})
+    BoxSettings.put(key(assigns.id), %{
+      "order" => assigns.order,
+      "hidden" => assigns.hidden,
+      "colors" => assigns.colors
+    })
+
     socket
+  end
+
+  @doc """
+  The limits set on one meter, from what was typed: only the digits count, and
+  a limit left empty goes back to its default.
+  """
+  def limits(typed) do
+    for {name, _default} <- @defaults,
+        digits = String.replace(typed[name] || "", ~r/\D/, ""),
+        digits != "",
+        into: %{},
+        do: {name, min(String.to_integer(digits), -@floor)}
+  end
+
+  # where the zones of one meter begin, in dB. Orange never starts above red.
+  defp zone_starts(colors, input) do
+    %{"orange" => orange, "red" => red} = Map.merge(@defaults, Map.get(colors, input, %{}))
+    {-max(orange, red), -red}
   end
 
   # hidden meters stay visible (dimmed) while editing, to be brought back
@@ -152,11 +187,14 @@ defmodule TwitchService.Plugins.Obs.Boxes.Meters do
   # height of a level along the meter, in %
   defp percent(db), do: Float.round((db - @floor) / -@floor * 100, 2)
 
-  defp zones(green, orange, red) do
+  defp zones({orange_at, red_at}, green, orange, red) do
     "background:linear-gradient(to top," <>
-      "#{green} #{percent(@orange)}%,#{orange} #{percent(@orange)}% #{percent(@red)}%," <>
-      "#{red} #{percent(@red)}%)"
+      "#{green} #{percent(orange_at)}%,#{orange} #{percent(orange_at)}% #{percent(red_at)}%," <>
+      "#{red} #{percent(red_at)}%)"
   end
+
+  defp track(starts), do: zones(starts, "#1f5c2a", "#6e4610", "#6e1f1f")
+  defp level(starts), do: zones(starts, "#3ddc55", "#ff9a1f", "#ff3b3b")
 
   # a column of the same shape as a meter, so that the marks line up with the bars
   defp scale(assigns) do
@@ -186,6 +224,10 @@ defmodule TwitchService.Plugins.Obs.Boxes.Meters do
       <span class="btn btn-xs invisible"></span>
       <div :if={@editing} class="flex"><span class="btn btn-xs invisible w-0 p-0"></span></div>
       <span :if={@editing} class="btn btn-xs invisible"></span>
+      <div :if={@editing} class="flex flex-col gap-1 invisible">
+        <span class="input input-xs w-0 p-0 border-0"></span>
+        <span class="input input-xs w-0 p-0 border-0"></span>
+      </div>
     </li>
     """
   end
@@ -195,11 +237,8 @@ defmodule TwitchService.Plugins.Obs.Boxes.Meters do
     assigns =
       assign(assigns,
         shown: shown(assigns.inputs, assigns.hidden, assigns.editing),
-        track: zones("#1f5c2a", "#6e4610", "#6e1f1f"),
-        level: zones("#3ddc55", "#ff9a1f", "#ff3b3b"),
         floor: @floor,
-        orange: @orange,
-        red: @red
+        defaults: @defaults
       )
 
     ~H"""
@@ -214,8 +253,6 @@ defmodule TwitchService.Plugins.Obs.Boxes.Meters do
       phx-hook=".Meters"
       data-event={"meters:#{@socket.id}"}
       data-floor={@floor}
-      data-orange={@orange}
-      data-red={@red}
       class="h-full flex gap-1 overflow-auto py-2 text-xs"
     >
       <.scale :if={@shown != []} side={:left} editing={@editing} />
@@ -228,8 +265,9 @@ defmodule TwitchService.Plugins.Obs.Boxes.Meters do
       >
         <div class={["flex-1 min-h-40 flex py-1.5", input in @hidden && "opacity-30"]}>
           <%!-- the browser owns the inside of the bars --%>
+          <% {orange_at, red_at} = starts = zone_starts(@colors, input) %>
           <div
-            id={"bars-#{@socket.id}-#{:erlang.phash2(input)}-#{bars}"}
+            id={"bars-#{@socket.id}-#{:erlang.phash2(input)}-#{bars}#{orange_at}#{red_at}"}
             phx-update="ignore"
             class="flex gap-px"
           >
@@ -237,10 +275,12 @@ defmodule TwitchService.Plugins.Obs.Boxes.Meters do
               :for={channel <- 0..(bars - 1)}
               data-input={input}
               data-channel={channel}
+              data-orange={orange_at}
+              data-red={red_at}
               class={["relative h-full overflow-hidden", if(bars == 2, do: "w-2", else: "w-3")]}
-              style={@track}
+              style={track(starts)}
             >
-              <div data-level class="absolute inset-0" style={@level <> ";clip-path:inset(100% 0 0 0)"}>
+              <div data-level class="absolute inset-0" style={level(starts) <> ";clip-path:inset(100% 0 0 0)"}>
               </div>
               <div data-tick class="absolute inset-x-0 h-0.5 hidden"></div>
             </div>
@@ -286,6 +326,33 @@ defmodule TwitchService.Plugins.Obs.Boxes.Meters do
         >
           {if input in @hidden, do: "Show", else: "Hide"}
         </button>
+        <form
+          :if={@editing}
+          id={"colors-#{@socket.id}-#{:erlang.phash2(input)}"}
+          class="flex flex-col gap-1"
+          phx-change="colors"
+          phx-submit="colors"
+        >
+          <input type="hidden" name="input" value={input} />
+          <input
+            :for={
+              {name, label, border} <- [
+                {"red", "Red", "input-error"},
+                {"orange", "Orange", "input-warning"}
+              ]
+            }
+            type="text"
+            inputmode="numeric"
+            name={name}
+            value={get_in(@colors, [input, name])}
+            placeholder={@defaults[name]}
+            maxlength="3"
+            class={["input input-xs w-12 px-1 text-center", border]}
+            phx-debounce="600"
+            title={"#{label} from (dB, without the minus): #{input}"}
+            aria-label={"#{label} limit of #{input}"}
+          />
+        </form>
       </li>
       <.scale :if={@shown != []} side={:right} editing={@editing} />
     </ul>
@@ -345,8 +412,8 @@ defmodule TwitchService.Plugins.Obs.Boxes.Meters do
             tick.classList.toggle("hidden", s.tick <= this.floor)
             tick.style.bottom = `calc(${this.percent(s.tick)}% - 2px)`
             tick.style.background =
-              s.tick >= Number(this.el.dataset.red) ? "#ff8080" :
-              s.tick >= Number(this.el.dataset.orange) ? "#ffc266" : "#8dff9d"
+              s.tick >= Number(bar.dataset.red) ? "#ff8080" :
+              s.tick >= Number(bar.dataset.orange) ? "#ffc266" : "#8dff9d"
           }
         },
 
