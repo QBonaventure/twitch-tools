@@ -20,6 +20,8 @@ defmodule TwitchToolsWeb.DashboardLive do
     {:ok,
      socket
      |> assign(page_title: "Live", editing: false, tree: Dashboard.load(), boxes: Dashboard.boxes())
+     # tells this page's boxes when the layout is locked or unlocked
+     |> assign(topic: "dashboard:#{System.unique_integer([:positive])}")
      |> load_status()}
   end
 
@@ -43,8 +45,17 @@ defmodule TwitchToolsWeb.DashboardLive do
   def handle_info(_event, socket), do: {:noreply, socket}
 
   @impl true
-  def handle_event("toggle_edit", _, socket),
-    do: {:noreply, assign(socket, editing: not socket.assigns.editing)}
+  def handle_event("toggle_edit", _, socket) do
+    editing = not socket.assigns.editing
+
+    Phoenix.PubSub.broadcast(
+      TwitchTools.PubSub,
+      socket.assigns.topic,
+      {:dashboard_editing, editing}
+    )
+
+    {:noreply, assign(socket, editing: editing)}
+  end
 
   def handle_event("pause_all", _, socket) do
     if socket.assigns.paused_all, do: Queues.resume_all(), else: Queues.pause_all()
@@ -146,7 +157,7 @@ defmodule TwitchToolsWeb.DashboardLive do
           style={style(rect)}
         >
           <div class="h-full flex flex-col rounded border border-base-300 overflow-hidden">
-            <.pane pane={pane} boxes={@boxes} connections={@connections} editing={@editing} socket={@socket} />
+            <.pane pane={pane} boxes={@boxes} connections={@connections} editing={@editing} topic={@topic} socket={@socket} />
           </div>
         </section>
 
@@ -207,6 +218,7 @@ defmodule TwitchToolsWeb.DashboardLive do
   attr :boxes, :list, required: true
   attr :connections, :list, required: true
   attr :editing, :boolean, required: true
+  attr :topic, :string, required: true
   attr :socket, Phoenix.LiveView.Socket, required: true
 
   defp pane(assigns) do
@@ -264,7 +276,11 @@ defmodule TwitchToolsWeb.DashboardLive do
         <% @box -> %>
           {live_render(@socket, @box.module,
             id: "box-#{@pane["id"]}-#{@box.id}-#{@pane["connection"]}",
-            session: %{"connection" => @pane["connection"]},
+            session: %{
+              "connection" => @pane["connection"],
+              "editing" => @editing,
+              "dashboard" => @topic
+            },
             container: {:div, class: "h-full"}
           )}
         <% @pane["box"] -> %>
