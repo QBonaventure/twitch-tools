@@ -9,11 +9,10 @@ import Config
 
 config :twitch_tools,
   ecto_repos: [TwitchTools.Repo],
-  generators: [timestamp_type: :utc_datetime],
-  plugins: [TwitchService.Plugins.Obs, TwitchService.Plugins.Voicemeeter]
+  generators: [timestamp_type: :utc_datetime]
 
 # Services and devices the app can drive, each in its own folder under lib/plugins
-config :twitch_tools, plugins: [TwitchService.Plugins.Obs]
+config :twitch_tools, plugins: [TwitchService.Plugins.Obs, TwitchService.Plugins.Voicemeeter]
 
 # Configure the endpoint
 config :twitch_tools, TwitchToolsWeb.Endpoint,
@@ -59,6 +58,8 @@ config :tailwind,
     env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
   ]
 
+
+config :logger, level: :warning
 # Configure Elixir's Logger
 config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
