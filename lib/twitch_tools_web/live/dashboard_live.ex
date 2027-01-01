@@ -230,48 +230,52 @@ defmodule TwitchToolsWeb.DashboardLive do
     assigns = assign(assigns, box: box, suited: suited)
 
     ~H"""
-    <div :if={@editing} class="flex flex-wrap items-center gap-1 bg-base-200 p-1">
-      <form id={"choose-#{@pane["id"]}"} phx-change="choose" class="flex gap-1">
-        <input type="hidden" name="pane" value={@pane["id"]} />
-        <select name="box" class="select select-xs w-40">
-          <option value="">Empty</option>
-          {Phoenix.HTML.Form.options_for_select(Enum.map(@boxes, &{&1.name, &1.id}), @pane["box"])}
-        </select>
-        <select :if={@suited != []} name="connection" class="select select-xs w-32">
-          {Phoenix.HTML.Form.options_for_select(
-            Enum.map(@suited, &{&1.name, &1.id}),
-            @pane["connection"]
-          )}
-        </select>
-      </form>
-      <div class="ml-auto flex gap-1">
-        <button
-          class="btn btn-xs"
-          phx-click="split"
-          phx-value-pane={@pane["id"]}
-          phx-value-dir="row"
-          title="Split to the right"
-        >
-          ◫
-        </button>
-        <button
-          class="btn btn-xs"
-          phx-click="split"
-          phx-value-pane={@pane["id"]}
-          phx-value-dir="col"
-          title="Split below"
-        >
-          ⊟
-        </button>
-        <button class="btn btn-xs" phx-click="close" phx-value-pane={@pane["id"]} title="Close">
-          ✕
-        </button>
+    <%!-- One header and one body, always there: locking must not move the box,
+         since a moved iframe (the Twitch player) loads again. --%>
+    <div id={"head-#{@pane["id"]}"}>
+      <div :if={@editing} class="flex flex-wrap items-center gap-1 bg-base-200 p-1">
+        <form id={"choose-#{@pane["id"]}"} phx-change="choose" class="flex gap-1">
+          <input type="hidden" name="pane" value={@pane["id"]} />
+          <select name="box" class="select select-xs w-40">
+            <option value="">Empty</option>
+            {Phoenix.HTML.Form.options_for_select(Enum.map(@boxes, &{&1.name, &1.id}), @pane["box"])}
+          </select>
+          <select :if={@suited != []} name="connection" class="select select-xs w-32">
+            {Phoenix.HTML.Form.options_for_select(
+              Enum.map(@suited, &{&1.name, &1.id}),
+              @pane["connection"]
+            )}
+          </select>
+        </form>
+        <div class="ml-auto flex gap-1">
+          <button
+            class="btn btn-xs"
+            phx-click="split"
+            phx-value-pane={@pane["id"]}
+            phx-value-dir="row"
+            title="Split to the right"
+          >
+            ◫
+          </button>
+          <button
+            class="btn btn-xs"
+            phx-click="split"
+            phx-value-pane={@pane["id"]}
+            phx-value-dir="col"
+            title="Split below"
+          >
+            ⊟
+          </button>
+          <button class="btn btn-xs" phx-click="close" phx-value-pane={@pane["id"]} title="Close">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div :if={!@editing && @box} class="px-2 text-xs font-semibold uppercase opacity-50">
+        {@box.name}
       </div>
     </div>
-    <div :if={!@editing && @box} class="px-2 text-xs font-semibold uppercase opacity-50">
-      {@box.name}
-    </div>
-    <div class="flex-1 min-h-0">
+    <div id={"body-#{@pane["id"]}"} class="flex-1 min-h-0">
       <%= cond do %>
         <% @box -> %>
           {live_render(@socket, @box.module,

@@ -9,7 +9,12 @@ defmodule TwitchService.Dashboard do
   alias TwitchService.Plugins
   alias TwitchTools.Repo
 
-  @core [TwitchToolsWeb.Boxes.Chat, TwitchToolsWeb.Boxes.Events, TwitchToolsWeb.Boxes.Queues]
+  @core [
+    TwitchToolsWeb.Boxes.Chat,
+    TwitchToolsWeb.Boxes.Events,
+    TwitchToolsWeb.Boxes.Queues,
+    TwitchToolsWeb.Boxes.Stream
+  ]
 
   @doc "Every available box as `%{id, name, plugin, module}`."
   def boxes do
