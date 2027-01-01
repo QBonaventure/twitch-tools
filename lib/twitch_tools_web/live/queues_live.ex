@@ -186,7 +186,6 @@ defmodule TwitchToolsWeb.QueuesLive do
   def render(assigns) do
     ~H"""
     <Layouts.dashboard flash={@flash}>
-      <.link href={~p"/dashboard"} class="link">&larr; Games</.link>
 
       <div class="flex items-center justify-between gap-3">
         <h1 class="text-2xl font-semibold">Queues</h1>

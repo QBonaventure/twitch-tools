@@ -199,7 +199,6 @@ defmodule TwitchToolsWeb.ConnectionsLive do
   def render(assigns) do
     ~H"""
     <Layouts.dashboard flash={@flash}>
-      <.link href={~p"/dashboard"} class="link">&larr; Games</.link>
 
       <div class="flex items-center justify-between">
         <h1 class="text-2xl font-semibold">Connections</h1>

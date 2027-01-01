@@ -61,6 +61,17 @@ defmodule TwitchService.Plugins.Connection do
     {:noreply, state}
   end
 
+  # frequent data such as audio levels, only for those who ask
+  def handle_info({:plugin_stream, client, name, data}, %{client: client} = state) do
+    Phoenix.PubSub.broadcast(
+      TwitchTools.PubSub,
+      Plugins.stream_topic(state.record.id, name),
+      {:plugin_stream, name, data}
+    )
+
+    {:noreply, state}
+  end
+
   def handle_info({:connect_timeout, client}, %{client: client, status: :connecting} = state) do
     Process.exit(client, :kill)
     {:noreply, %{state | reason: "no answer"}}

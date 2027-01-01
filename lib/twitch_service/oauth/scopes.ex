@@ -6,6 +6,9 @@ defmodule TwitchService.OAuth.Scopes do
     channel:manage:redemptions
     moderator:manage:banned_users
     user:manage:whispers
+    moderator:read:followers
+    channel:read:subscriptions
+    bits:read
   )
   def required, do: @required
   def missing(granted), do: @required -- granted

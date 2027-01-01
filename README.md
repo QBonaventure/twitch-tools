@@ -45,3 +45,11 @@ enable the server in Tools > WebSocket Server Settings.
 
 Each one is a plugin: a folder under `lib/plugins/` and an entry in
 `config :twitch_tools, :plugins`. See `TwitchService.Plugins.Plugin`.
+
+## Live dashboard
+
+`/dashboard/live` is the screen to use while streaming: split it, resize it and
+choose boxes in "Edit layout". Follows, subs, cheers and raids need the Twitch
+permissions to be granted again (`/oauth2/authorize`).
+
+A plugin adds boxes with `boxes/0`, see `TwitchToolsWeb.Box`.

@@ -54,4 +54,8 @@ defmodule TwitchService.Plugins.Plugin do
   @doc "Values offered for the `:choice` fields, given what is already chosen."
   @callback options(client :: pid(), action_id :: String.t(), params()) ::
               %{optional(String.t()) => [String.t()]}
+
+  @doc "Boxes this plugin offers to the live dashboard, see `TwitchToolsWeb.Box`."
+  @callback boxes() :: [module()]
+  @optional_callbacks boxes: 0
 end

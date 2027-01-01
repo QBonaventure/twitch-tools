@@ -35,6 +35,7 @@ defmodule TwitchToolsWeb.Router do
     get "/", GameController, :index
 
     live_session :owner, on_mount: TwitchToolsWeb.OwnerAuth do
+      live "/live", DashboardLive
       live "/audio", AudioLive
       live "/queues", QueuesLive
       live "/connections", ConnectionsLive

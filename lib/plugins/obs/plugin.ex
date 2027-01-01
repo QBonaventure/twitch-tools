@@ -61,6 +61,12 @@ defmodule TwitchService.Plugins.Obs do
   def start_client(config, owner), do: Client.start_link(config, owner)
 
   @impl true
+  def boxes do
+    alias TwitchService.Plugins.Obs.Boxes.{Meters, Preview, Scenes, Status}
+    [Scenes, Meters, Preview, Status]
+  end
+
+  @impl true
   def perform(client, "switch_scene", %{"scene" => scene}) do
     with {:ok, %{"currentProgramSceneName" => previous}} <-
            Client.request(client, "GetCurrentProgramScene"),

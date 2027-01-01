@@ -10,12 +10,14 @@ defmodule TwitchService.Plugins.Obs.Client do
   @request 6
   @response 7
 
-  # general, scenes, inputs, filters, scene items
-  @subscriptions Bitwise.bor(1, Bitwise.bor(4, Bitwise.bor(8, Bitwise.bor(32, 128))))
+  # general, scenes, inputs, filters, outputs, scene items, volume meters
+  @subscriptions Enum.reduce([1, 4, 8, 32, 64, 128, 65_536], 0, &Bitwise.bor/2)
+  # OBS sends levels every 50 ms, more than a page needs
+  @meters_every 100
 
   def start_link(config, owner) do
     url = "ws://#{config["host"]}:#{config["port"]}"
-    state = %{owner: owner, password: config["password"], pending: %{}, next: 0}
+    state = %{owner: owner, password: config["password"], pending: %{}, next: 0, meters_at: nil}
 
     WebSockex.start_link(url, __MODULE__, state,
       socket_connect_timeout: 5_000,
@@ -66,6 +68,21 @@ defmodule TwitchService.Plugins.Obs.Client do
     {:ok, state}
   end
 
+  defp handle_message(
+         %{"op" => @event, "d" => %{"eventType" => "InputVolumeMeters"} = event},
+         state
+       ) do
+    now = System.monotonic_time(:millisecond)
+
+    if state.meters_at == nil or now - state.meters_at >= @meters_every do
+      levels = for input <- event["eventData"]["inputs"], do: {input["inputName"], peak(input)}
+      send(state.owner, {:plugin_stream, self(), "meters", levels})
+      {:ok, %{state | meters_at: now}}
+    else
+      {:ok, state}
+    end
+  end
+
   defp handle_message(%{"op" => @event, "d" => event}, state) do
     send(state.owner, {:plugin_event, self(), event["eventType"], event["eventData"] || %{}})
     {:ok, state}
@@ -100,6 +117,10 @@ defmodule TwitchService.Plugins.Obs.Client do
     send(state.owner, {:plugin_down, self(), describe(reason)})
     {:ok, state}
   end
+
+  # the loudest channel; each is [magnitude, peak, input peak]
+  defp peak(%{"inputLevelsMul" => channels}),
+    do: channels |> Enum.map(&Enum.at(&1, 1, 0)) |> Enum.max(fn -> 0 end)
 
   defp describe({:remote, 4009, _}), do: "wrong password"
   defp describe({:remote, _code, message}) when message != "", do: message

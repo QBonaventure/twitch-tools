@@ -78,6 +78,14 @@ defmodule TwitchToolsWeb.Layouts do
 
   def dashboard(assigns) do
     ~H"""
+    <nav class="flex flex-wrap items-center gap-1 px-4 py-2 border-b border-base-300">
+      <.link href={~p"/dashboard"} class="btn btn-sm btn-ghost">Games</.link>
+      <.link href={~p"/dashboard/audio"} class="btn btn-sm btn-ghost">Audio</.link>
+      <.link href={~p"/dashboard/queues"} class="btn btn-sm btn-ghost">Queues</.link>
+      <.link href={~p"/dashboard/connections"} class="btn btn-sm btn-ghost">Connections</.link>
+      <.link href={~p"/dashboard/subscribers"} class="btn btn-sm btn-ghost">Subscribers</.link>
+      <.link href={~p"/dashboard/live"} class="btn btn-sm btn-primary ml-auto">Live dashboard</.link>
+    </nav>
     <main class="px-4 py-8 mx-auto max-w-3xl space-y-4">
       {render_slot(@inner_block)}
     </main>

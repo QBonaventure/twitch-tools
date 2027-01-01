@@ -97,7 +97,6 @@ defmodule TwitchToolsWeb.AudioLive do
   def render(assigns) do
     ~H"""
     <Layouts.dashboard flash={@flash}>
-      <.link href={~p"/dashboard"} class="link">&larr; Games</.link>
       <.header>
         Audio outputs
         <:subtitle>Choose which devices sounds can be sent to, and name them.</:subtitle>

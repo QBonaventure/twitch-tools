@@ -39,6 +39,13 @@ defmodule TwitchService.Plugins do
   @doc false
   def broadcast(message), do: Phoenix.PubSub.broadcast(TwitchTools.PubSub, @topic, message)
 
+  @doc false
+  def stream_topic(connection_id, name), do: "#{@topic}:#{connection_id}:#{name}"
+
+  @doc "Receive `{:plugin_stream, name, data}` from one connection (audio levels...)."
+  def subscribe_stream(connection_id, name),
+    do: Phoenix.PubSub.subscribe(TwitchTools.PubSub, stream_topic(connection_id, name))
+
   @doc "Saved connections with their status, without their secrets."
   def list do
     for record <- Repo.all(from(r in Record, order_by: r.name)) do

@@ -138,13 +138,26 @@ defmodule TwitchService.EventSub.Client do
       {"channel.chat.message", %{broadcaster_user_id: id, user_id: id}},
       {"channel.channel_points_custom_reward_redemption.add", broadcaster},
       {"stream.online", broadcaster},
-      {"stream.offline", broadcaster}
+      {"stream.offline", broadcaster},
+      # for the dashboard's event list
+      {"channel.follow", %{broadcaster_user_id: id, moderator_user_id: id}, "2"},
+      {"channel.subscribe", broadcaster},
+      {"channel.subscription.gift", broadcaster},
+      {"channel.subscription.message", broadcaster},
+      {"channel.cheer", broadcaster},
+      {"channel.raid", %{to_broadcaster_user_id: id}}
     ]
 
     case TwitchService.TokenStore.fetch_access_token(id) do
       {:ok, token} ->
-        Enum.reduce_while(subscriptions, :ok, fn {type, condition}, :ok ->
-          case create_subscription(type, condition, session_id, token) do
+        Enum.reduce_while(subscriptions, :ok, fn subscription, :ok ->
+          {type, condition, version} =
+            case subscription do
+              {type, condition} -> {type, condition, "1"}
+              full -> full
+            end
+
+          case create_subscription(type, condition, version, session_id, token) do
             :ok ->
               {:cont, :ok}
 
@@ -162,10 +175,10 @@ defmodule TwitchService.EventSub.Client do
     end
   end
 
-  defp create_subscription(type, condition, session_id, token) do
+  defp create_subscription(type, condition, version, session_id, token) do
     body = %{
       type: type,
-      version: "1",
+      version: version,
       condition: condition,
       transport: %{method: "websocket", session_id: session_id}
     }
